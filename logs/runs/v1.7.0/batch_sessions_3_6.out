@@ -1,0 +1,111 @@
+0 of 54 runs done; 54 to run, one at a time.
+[1/54] servers6_heavy__base
+    done, 65 min; log logs/runs/v1.7.0/servers6_heavy__base.log
+[2/54] servers6_heavy__s1_t1_zones
+    done, 74 min; log logs/runs/v1.7.0/servers6_heavy__s1_t1_zones.log
+[3/54] servers6_heavy__s1_t2_same_zone
+    done, 82 min; log logs/runs/v1.7.0/servers6_heavy__s1_t2_same_zone.log
+[4/54] servers6_heavy__s1_t3_one_zone
+    done, 60 min; log logs/runs/v1.7.0/servers6_heavy__s1_t3_one_zone.log
+[5/54] servers6_heavy__s2_t1_crac
+    done, 49 min; log logs/runs/v1.7.0/servers6_heavy__s2_t1_crac.log
+[6/54] servers6_heavy__s2_t2_cold_plate
+    done, 66 min; log logs/runs/v1.7.0/servers6_heavy__s2_t2_cold_plate.log
+[7/54] servers6_heavy__s3_t1_hmin_high
+    done, 139 min; log logs/runs/v1.7.0/servers6_heavy__s3_t1_hmin_high.log
+[8/54] servers6_heavy__s3_t2_hmin_med
+    done, 47 min; log logs/runs/v1.7.0/servers6_heavy__s3_t2_hmin_med.log
+[9/54] servers6_heavy__s3_t3_hmin_low
+    done, 66 min; log logs/runs/v1.7.0/servers6_heavy__s3_t3_hmin_low.log
+[10/54] servers6_heavy__s4_t1_no_moves
+    done, 11 min; log logs/runs/v1.7.0/servers6_heavy__s4_t1_no_moves.log
+[11/54] servers6_heavy__s4_t2_blind
+    stuck at a tick (a result), 52 min; log logs/runs/v1.7.0/servers6_heavy__s4_t2_blind.log
+[12/54] servers6_heavy__s4_t3a_ci_flat
+    done, 79 min; log logs/runs/v1.7.0/servers6_heavy__s4_t3a_ci_flat.log
+[13/54] servers6_heavy_swing__s4_t3b_ci_swing
+    done, 55 min; log logs/runs/v1.7.0/servers6_heavy_swing__s4_t3b_ci_swing.log
+[14/54] servers6_heavy__s5_t1_no_wait
+    done, 13 min; log logs/runs/v1.7.0/servers6_heavy__s5_t1_no_wait.log
+[15/54] servers6_heavy__s5_t2_no_dpf
+    done, 40 min; log logs/runs/v1.7.0/servers6_heavy__s5_t2_no_dpf.log
+[16/54] servers10_light__base
+    done, 27 min; log logs/runs/v1.7.0/servers10_light__base.log
+[17/54] servers10_light__s1_t1_zones
+    done, 30 min; log logs/runs/v1.7.0/servers10_light__s1_t1_zones.log
+[18/54] servers10_light__s1_t2_same_zone
+    done, 20 min; log logs/runs/v1.7.0/servers10_light__s1_t2_same_zone.log
+[19/54] servers10_light__s1_t3_one_zone
+    done, 29 min; log logs/runs/v1.7.0/servers10_light__s1_t3_one_zone.log
+[20/54] servers10_light__s2_t1_crac
+    done, 24 min; log logs/runs/v1.7.0/servers10_light__s2_t1_crac.log
+[21/54] servers10_light__s2_t2_cold_plate
+    done, 42 min; log logs/runs/v1.7.0/servers10_light__s2_t2_cold_plate.log
+[22/54] servers10_light__s3_t1_hmin_high
+    done, 17 min; log logs/runs/v1.7.0/servers10_light__s3_t1_hmin_high.log
+[23/54] servers10_light__s3_t2_hmin_med
+    done, 17 min; log logs/runs/v1.7.0/servers10_light__s3_t2_hmin_med.log
+[24/54] servers10_light__s3_t3_hmin_low
+    done, 47 min; log logs/runs/v1.7.0/servers10_light__s3_t3_hmin_low.log
+[25/54] servers10_light__s4_t1_no_moves
+    done, 15 min; log logs/runs/v1.7.0/servers10_light__s4_t1_no_moves.log
+[26/54] servers10_light__s4_t2_blind
+    done, 6 min; log logs/runs/v1.7.0/servers10_light__s4_t2_blind.log
+[27/54] servers10_light__s4_t3a_ci_flat
+    done, 54 min; log logs/runs/v1.7.0/servers10_light__s4_t3a_ci_flat.log
+[28/54] servers10_light_swing__s4_t3b_ci_swing
+    done, 37 min; log logs/runs/v1.7.0/servers10_light_swing__s4_t3b_ci_swing.log
+[29/54] servers10__base
+    done, 58 min; log logs/runs/v1.7.0/servers10__base.log
+[30/54] servers10__s1_t1_zones
+    done, 51 min; log logs/runs/v1.7.0/servers10__s1_t1_zones.log
+[31/54] servers10__s1_t2_same_zone
+    done, 42 min; log logs/runs/v1.7.0/servers10__s1_t2_same_zone.log
+[32/54] servers10__s1_t3_one_zone
+    done, 48 min; log logs/runs/v1.7.0/servers10__s1_t3_one_zone.log
+[33/54] servers10__s2_t1_crac
+    done, 41 min; log logs/runs/v1.7.0/servers10__s2_t1_crac.log
+[34/54] servers10__s2_t2_cold_plate
+    done, 72 min; log logs/runs/v1.7.0/servers10__s2_t2_cold_plate.log
+[35/54] servers10__s3_t1_hmin_high
+    done, 42 min; log logs/runs/v1.7.0/servers10__s3_t1_hmin_high.log
+[36/54] servers10__s3_t2_hmin_med
+    done, 27 min; log logs/runs/v1.7.0/servers10__s3_t2_hmin_med.log
+[37/54] servers10__s3_t3_hmin_low
+    done, 55 min; log logs/runs/v1.7.0/servers10__s3_t3_hmin_low.log
+[38/54] servers10__s4_t1_no_moves
+    done, 15 min; log logs/runs/v1.7.0/servers10__s4_t1_no_moves.log
+[39/54] servers10__s4_t2_blind
+    done, 21 min; log logs/runs/v1.7.0/servers10__s4_t2_blind.log
+[40/54] servers10__s4_t3a_ci_flat
+    done, 81 min; log logs/runs/v1.7.0/servers10__s4_t3a_ci_flat.log
+[41/54] servers10_swing__s4_t3b_ci_swing
+    done, 49 min; log logs/runs/v1.7.0/servers10_swing__s4_t3b_ci_swing.log
+[42/54] servers10_heavy__base
+    done, 65 min; log logs/runs/v1.7.0/servers10_heavy__base.log
+[43/54] servers10_heavy__s1_t1_zones
+    done, 69 min; log logs/runs/v1.7.0/servers10_heavy__s1_t1_zones.log
+[44/54] servers10_heavy__s1_t2_same_zone
+    done, 75 min; log logs/runs/v1.7.0/servers10_heavy__s1_t2_same_zone.log
+[45/54] servers10_heavy__s1_t3_one_zone
+    done, 67 min; log logs/runs/v1.7.0/servers10_heavy__s1_t3_one_zone.log
+[46/54] servers10_heavy__s2_t1_crac
+    done, 55 min; log logs/runs/v1.7.0/servers10_heavy__s2_t1_crac.log
+[47/54] servers10_heavy__s2_t2_cold_plate
+    done, 95 min; log logs/runs/v1.7.0/servers10_heavy__s2_t2_cold_plate.log
+[48/54] servers10_heavy__s3_t1_hmin_high
+    done, 79 min; log logs/runs/v1.7.0/servers10_heavy__s3_t1_hmin_high.log
+[49/54] servers10_heavy__s3_t2_hmin_med
+    done, 61 min; log logs/runs/v1.7.0/servers10_heavy__s3_t2_hmin_med.log
+[50/54] servers10_heavy__s3_t3_hmin_low
+    done, 79 min; log logs/runs/v1.7.0/servers10_heavy__s3_t3_hmin_low.log
+[51/54] servers10_heavy__s4_t1_no_moves
+    stuck at a tick (a result), 7 min; log logs/runs/v1.7.0/servers10_heavy__s4_t1_no_moves.log
+[52/54] servers10_heavy__s4_t2_blind
+    stuck at a tick (a result), 48 min; log logs/runs/v1.7.0/servers10_heavy__s4_t2_blind.log
+[53/54] servers10_heavy__s4_t3a_ci_flat
+    done, 121 min; log logs/runs/v1.7.0/servers10_heavy__s4_t3a_ci_flat.log
+[54/54] servers10_heavy_swing__s4_t3b_ci_swing
+    done, 69 min; log logs/runs/v1.7.0/servers10_heavy_swing__s4_t3b_ci_swing.log
+Every run is done. Next: uv run python tools/macbook_rerun.py --install
+watchdog 2026-11-28 21:19:25: every run is done

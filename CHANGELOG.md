@@ -14,6 +14,32 @@ run.
   section 4 shows which scenarios differ from before), then solve again. The site warns when
   a run was solved on a different scenario build than the one it holds.
 
+## 1.7.0 (2026-12-01)
+
+**Re-run:** nothing. The notebooks and the model are those of 1.6.0; this release replaces
+every run on the site with the MacBook re-run
+(`docs/adr/0002-macbook-rerun-water-and-model-size.md`, D2).
+
+- **Every run made again on one machine:** the owner's MacBook (Apple M4, 10 cores, 16 GB,
+  macOS 26.6), one run at a time, with the project's Python 3.12.13 and highspy 1.15.1, the
+  same per-tick settings as 1.5.x (60 s per tick, 300 s for a tick with no schedule, 0.1 %
+  gap). 84 runs, about 58 hours: every test of 6.1–6.4 on 6 and 10 servers and 6.5 on 6
+  servers, light, normal and heavy day, plus 6.1 Test 3 on both fleets. Every run names its
+  machine, so the runtimes on 6.7 now compare fairly. Every check passed.
+- **81 finished, 3 are stuck** (1.5.x: 71 of 78 finished). Now finished: on 10 servers, heavy
+  day, 6.1 Test 1, 6.3 Test 3 and 6.4 Test 3b; on 6 servers, heavy day, 6.3 Test 1 and 6.5
+  Model B. Still stuck: 10 servers, heavy day, 6.4 Test 1 (no valid schedule at tick 71) and
+  6.4 Test 2 (no schedule within the tick limit at tick 152). Newly stuck: 6 servers, heavy
+  day, 6.4 Test 2 at tick 138 (no schedule within the tick limit; it finished in 1.5.0). A
+  tick that stops at its limit keeps the best schedule found by then, which depends on the
+  machine.
+- **Carbon moves by 0.4 points at most** against 1.5.x for every run that finished in both.
+  Example, 6 servers, normal day: the Base saves 14.1 % carbon against the baseline (1.5.0:
+  14.0 %), and costs ₱657.76 in electricity against ₱763.04 for the baseline.
+- 6.1 Test 3 (one cooling zone) has its runs: 6 of 6 finished, carbon within 0.1 points of
+  the Base on every day.
+- The 1.5.x runs stay in git history (release `v1.5.3`).
+
 ## 1.6.0 (2026-11-25)
 
 **Re-run:** nothing for the runs already made. Every existing run shows the new figures at

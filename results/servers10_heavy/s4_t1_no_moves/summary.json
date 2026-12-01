@@ -24,14 +24,21 @@
   },
   "provenance": {
     "schema_version": 1,
-    "thermasched_version": "1.5.0",
+    "thermasched_version": "1.6.0",
     "made_with": "command line",
-    "created_utc": "2026-11-02T13:18:41Z",
-    "git_commit": "9eb4943",
+    "created_utc": "2026-11-28T09:20:40Z",
+    "git_commit": "161eae3+dirty",
     "scenario_fingerprint": "978117b32158",
-    "scenario_built_with": "1.5.0",
+    "scenario_built_with": "1.6.0",
     "highspy": "1.15.1",
-    "python": "3.12.3"
+    "python": "3.12.13",
+    "machine": {
+      "os": "macOS 26.6.2",
+      "cpu": "Apple M4",
+      "cores": 10,
+      "memory_gb": 16.0,
+      "python": "3.12.13"
+    }
   },
   "settings": {
     "scenario": "servers10_heavy",
@@ -54,6 +61,8 @@
     "fixed_cp_flow_Lmin": null,
     "fixed_cp_coolant_C": null,
     "priority": true,
+    "start_at_arrival": false,
+    "planner_dpf": true,
     "zone_map": null,
     "carbon_file": null,
     "ci_flat": false,
@@ -72,10 +81,12 @@
     "n_ticks_optimal": 70,
     "n_ticks_time_limit": 0,
     "n_ticks_no_bound": 0,
-    "total_solve_s": 775.8168472120001,
-    "slowest_tick": 60,
-    "slowest_tick_solve_s": 16.96773101200006,
-    "max_mip_gap": 0.0009646240843216109,
+    "total_solve_s": 397.12022420513676,
+    "total_wall_s": 433.78545716410736,
+    "mean_tick_solve_s": 5.5932425944385455,
+    "slowest_tick": 41,
+    "slowest_tick_solve_s": 8.995506750012282,
+    "max_mip_gap": 0.0009646240843217233,
     "resumed_from_tick": null,
     "stuck": {
       "tick": 71,
@@ -391,7 +402,7 @@
   "solver": {
     "status": "infeasible",
     "solver_status_text": "stuck at tick 71: deadlines and allowed waiting (Eq. 27-28); server CPU and memory capacity (Eq. 12-13); priority (Eq. 56-57)",
-    "solve_time_s": 775.8168472120001,
+    "solve_time_s": 397.12022420513676,
     "mip_gap": null,
     "objective_g": null,
     "best_bound_g": null,

@@ -93,7 +93,7 @@ i,workload_id,type,B_running,original_server,original_zone,final_server,final_zo
 92,w0577,delay_tolerant,0,9,1,9,1,0,0,kept
 93,w0265,delay_tolerant,0,2,2,4,2,1,0,faster server; less IT energy for its work
 94,w0489,delay_tolerant,0,3,1,7,1,1,0,faster server; less IT energy for its work; cooler server
-95,w0567,delay_tolerant,0,4,2,6,2,1,0,original server full at the chosen start
+95,w0567,delay_tolerant,0,4,2,4,2,0,0,kept
 96,w0662,delay_tolerant,0,9,1,7,1,1,0,less IT energy for its work
 97,w0021,delay_tolerant,0,4,2,10,2,1,0,original server full at the chosen start; faster server; cooler server
 98,w0132,time_sensitive,0,5,1,9,1,1,0,faster server; cooler server
@@ -109,92 +109,92 @@ i,workload_id,type,B_running,original_server,original_zone,final_server,final_zo
 108,w0641,delay_tolerant,0,3,1,5,1,1,0,faster server; less IT energy for its work
 109,w0218,time_sensitive,0,1,1,1,1,0,0,kept
 110,w0653,delay_tolerant,0,1,1,3,1,1,0,less IT energy for its work
-111,w0676,delay_tolerant,0,10,2,4,2,1,0,less IT energy for its work
-112,w0677,delay_tolerant,0,4,2,4,2,0,0,kept
-113,w0014,delay_tolerant,0,5,1,1,1,1,0,cooler server
-114,w0276,delay_tolerant,0,6,2,2,2,1,0,cooler server
-115,w0277,delay_tolerant,0,10,2,8,2,1,0,cooler server
-116,w0278,delay_tolerant,0,5,1,1,1,1,0,cooler server
-117,w0576,delay_tolerant,0,8,2,10,2,1,0,less IT energy for its work
-118,w0193,delay_tolerant,0,6,2,4,2,1,0,less IT energy for its work
+111,w0676,delay_tolerant,0,10,2,10,2,0,0,kept
+112,w0677,delay_tolerant,0,4,2,2,2,1,0,original server full at the chosen start; cooler server
+113,w0014,delay_tolerant,0,5,1,7,1,1,0,less IT energy for its work; cooler server
+114,w0276,delay_tolerant,0,6,2,6,2,0,0,kept
+115,w0277,delay_tolerant,0,10,2,6,2,1,0,less IT energy for its work
+116,w0278,delay_tolerant,0,5,1,7,1,1,0,less IT energy for its work
+117,w0576,delay_tolerant,0,8,2,4,2,1,0,less IT energy for its work
+118,w0193,delay_tolerant,0,6,2,4,2,1,0,less IT energy for its work; cooler server
 119,w0221,delay_tolerant,0,6,2,4,2,1,0,less IT energy for its work
 120,w0357,delay_tolerant,0,6,2,4,2,1,0,less IT energy for its work
 121,w0470,delay_tolerant,0,1,1,7,1,1,0,faster server; less IT energy for its work
 122,w0570,time_sensitive,0,9,1,3,1,1,0,less IT energy for its work
-123,w0205,delay_tolerant,0,6,2,2,2,1,0,cooler server
+123,w0205,delay_tolerant,0,6,2,8,2,1,0,faster server; cooler server
 124,w0547,delay_tolerant,0,6,2,8,2,1,0,faster server; cooler server
-125,w0116,delay_tolerant,0,9,1,3,1,1,0,less IT energy for its work
-126,w0280,time_sensitive,0,10,2,2,2,1,0,less IT energy for its work
-127,w0281,delay_tolerant,0,6,2,8,2,1,0,faster server; cooler server
+125,w0116,delay_tolerant,0,9,1,1,1,1,0,less IT energy for its work
+126,w0280,time_sensitive,0,10,2,8,2,1,0,cooler server
+127,w0281,delay_tolerant,0,6,2,2,2,1,0,cooler server
 128,w0115,delay_tolerant,0,1,1,9,1,1,0,faster server; cooler server
 129,w0007,delay_tolerant,0,4,2,10,2,1,0,original server full at the chosen start; faster server; cooler server
-130,w0036,time_sensitive,0,10,2,2,2,1,0,carbon trade-off across the fleet (no single local cause)
+130,w0036,time_sensitive,0,10,2,8,2,1,0,cooler server
 131,w0298,delay_tolerant,0,10,2,2,2,1,0,carbon trade-off across the fleet (no single local cause)
-132,w0003,delay_tolerant,0,6,2,8,2,1,0,faster server; cooler server
-133,w0194,time_sensitive,0,8,2,6,2,1,0,less IT energy for its work
-134,w0255,delay_tolerant,0,8,2,10,2,1,0,less IT energy for its work
-135,w0289,time_sensitive,0,5,1,9,1,1,0,faster server; cooler server
+132,w0003,delay_tolerant,0,6,2,10,2,1,0,faster server; less IT energy for its work; cooler server
+133,w0194,time_sensitive,0,8,2,4,2,1,0,less IT energy for its work
+134,w0255,delay_tolerant,0,8,2,6,2,1,0,less IT energy for its work
+135,w0289,time_sensitive,0,5,1,3,1,1,0,less IT energy for its work; cooler server
 136,w0435,delay_tolerant,0,7,1,9,1,1,0,faster server; cooler server
-137,w0454,delay_tolerant,0,6,2,6,2,0,0,kept
-138,w0545,delay_tolerant,0,1,1,7,1,1,0,faster server; less IT energy for its work; cooler server
-139,w0546,time_sensitive,0,2,2,6,2,1,0,faster server; less IT energy for its work
-140,w0607,delay_tolerant,0,3,1,7,1,1,0,faster server; cooler server
-141,w0015,delay_tolerant,0,10,2,6,2,1,0,less IT energy for its work
-142,w0379,delay_tolerant,0,10,2,6,2,1,0,less IT energy for its work
-143,w0447,delay_tolerant,0,10,2,8,2,1,0,cooler server
+137,w0454,delay_tolerant,0,6,2,8,2,1,0,faster server; cooler server
+138,w0545,delay_tolerant,0,1,1,9,1,1,0,faster server; cooler server
+139,w0546,time_sensitive,0,2,2,8,2,1,0,faster server; less IT energy for its work; cooler server
+140,w0607,delay_tolerant,0,3,1,3,1,0,0,kept
+141,w0015,delay_tolerant,0,10,2,8,2,1,0,cooler server
+142,w0379,delay_tolerant,0,10,2,10,2,0,0,kept
+143,w0447,delay_tolerant,0,10,2,2,2,1,0,less IT energy for its work
 144,w0029,time_sensitive,0,4,2,2,2,1,0,original server full at the chosen start; cooler server
 145,w0515,delay_tolerant,0,9,1,9,1,0,0,kept
 146,w0126,time_sensitive,0,5,1,7,1,1,0,less IT energy for its work; cooler server
 147,w0408,delay_tolerant,0,5,1,7,1,1,0,less IT energy for its work; cooler server
-148,w0160,time_sensitive,0,7,1,7,1,0,0,kept
-149,w0568,delay_tolerant,0,7,1,7,1,0,0,kept
-150,w0223,time_sensitive,0,7,1,7,1,0,0,kept
+148,w0160,time_sensitive,0,7,1,9,1,1,0,faster server; cooler server
+149,w0568,delay_tolerant,0,7,1,9,1,1,0,faster server; cooler server
+150,w0223,time_sensitive,0,7,1,3,1,1,0,carbon trade-off across the fleet (no single local cause)
 151,w0365,delay_tolerant,0,7,1,7,1,0,0,kept
-152,w0448,delay_tolerant,0,7,1,5,1,1,0,carbon trade-off across the fleet (no single local cause)
+152,w0448,delay_tolerant,0,7,1,3,1,1,0,carbon trade-off across the fleet (no single local cause)
 153,w0720,delay_tolerant,0,10,2,4,2,1,0,less IT energy for its work
-154,w0528,time_sensitive,0,5,1,9,1,1,0,faster server; cooler server
-155,w0171,delay_tolerant,0,10,2,4,2,1,0,less IT energy for its work
-156,w0529,delay_tolerant,0,10,2,4,2,1,0,less IT energy for its work
-157,w0369,delay_tolerant,0,10,2,8,2,1,0,cooler server
+154,w0528,time_sensitive,0,5,1,7,1,1,0,less IT energy for its work; cooler server
+155,w0171,delay_tolerant,0,10,2,10,2,0,0,kept
+156,w0529,delay_tolerant,0,10,2,10,2,0,0,kept
+157,w0369,delay_tolerant,0,10,2,6,2,1,0,less IT energy for its work
 158,w0174,delay_tolerant,0,4,2,4,2,0,0,kept
-159,w0444,time_sensitive,0,6,2,4,2,1,0,less IT energy for its work
+159,w0444,time_sensitive,0,6,2,6,2,0,0,kept
 160,w0445,delay_tolerant,0,4,2,4,2,0,0,kept
 161,w0446,delay_tolerant,0,7,1,7,1,0,0,kept
 162,w0175,delay_tolerant,0,8,2,10,2,1,0,less IT energy for its work
 163,w0575,delay_tolerant,0,10,2,10,2,0,0,kept
-164,w0176,delay_tolerant,0,5,1,9,1,1,0,faster server; cooler server
-165,w0177,time_sensitive,0,5,1,7,1,1,0,less IT energy for its work; cooler server
-166,w0178,delay_tolerant,0,5,1,9,1,1,0,faster server; cooler server
-167,w0181,delay_tolerant,0,6,2,4,2,1,0,less IT energy for its work
-168,w0182,delay_tolerant,0,6,2,4,2,1,0,less IT energy for its work
+164,w0176,delay_tolerant,0,5,1,3,1,1,0,carbon trade-off across the fleet (no single local cause)
+165,w0177,time_sensitive,0,5,1,3,1,1,0,carbon trade-off across the fleet (no single local cause)
+166,w0178,delay_tolerant,0,5,1,7,1,1,0,less IT energy for its work; cooler server
+167,w0181,delay_tolerant,0,6,2,4,2,1,0,less IT energy for its work; cooler server
+168,w0182,delay_tolerant,0,6,2,4,2,1,0,less IT energy for its work; cooler server
 169,w0185,delay_tolerant,0,10,2,4,2,1,0,less IT energy for its work
-170,w0310,delay_tolerant,0,3,1,5,1,1,0,faster server; less IT energy for its work; cooler server
+170,w0310,delay_tolerant,0,3,1,7,1,1,0,faster server; less IT energy for its work; cooler server
 171,w0416,time_sensitive,0,4,2,4,2,0,0,kept
-172,w0186,delay_tolerant,0,5,1,9,1,1,0,faster server; cooler server
-173,w0188,delay_tolerant,0,5,1,9,1,1,0,faster server; cooler server
-174,w0669,delay_tolerant,0,6,2,8,2,1,0,faster server; cooler server
-175,w0243,delay_tolerant,0,10,2,10,2,0,0,kept
+172,w0186,delay_tolerant,0,5,1,7,1,1,0,less IT energy for its work; cooler server
+173,w0188,delay_tolerant,0,5,1,3,1,1,0,carbon trade-off across the fleet (no single local cause)
+174,w0669,delay_tolerant,0,6,2,2,2,1,0,cooler server
+175,w0243,delay_tolerant,0,10,2,6,2,1,0,less IT energy for its work
 176,w0647,time_sensitive,0,3,1,7,1,1,0,faster server; cooler server
-177,w0190,delay_tolerant,0,5,1,7,1,1,0,less IT energy for its work
-178,w0338,delay_tolerant,0,8,2,2,2,1,0,less IT energy for its work
+177,w0190,delay_tolerant,0,5,1,9,1,1,0,faster server; cooler server
+178,w0338,delay_tolerant,0,8,2,10,2,1,0,less IT energy for its work
 179,w0199,delay_tolerant,0,3,1,7,1,1,0,faster server; less IT energy for its work
-180,w0455,delay_tolerant,0,8,2,8,2,0,0,kept
+180,w0455,delay_tolerant,0,8,2,2,2,1,0,carbon trade-off across the fleet (no single local cause)
 181,w0411,delay_tolerant,0,4,2,4,2,0,0,kept
-182,w0538,time_sensitive,0,9,1,7,1,1,0,less IT energy for its work
-183,w0557,delay_tolerant,0,8,2,4,2,1,0,less IT energy for its work
-184,w0449,time_sensitive,0,5,1,3,1,1,0,less IT energy for its work; cooler server
-185,w0323,delay_tolerant,0,8,2,8,2,0,0,kept
+182,w0538,time_sensitive,0,9,1,9,1,0,0,kept
+183,w0557,delay_tolerant,0,8,2,6,2,1,0,less IT energy for its work
+184,w0449,time_sensitive,0,5,1,9,1,1,0,faster server; cooler server
+185,w0323,delay_tolerant,0,8,2,2,2,1,0,less IT energy for its work
 186,w0026,delay_tolerant,0,9,1,7,1,1,0,less IT energy for its work
 187,w0207,delay_tolerant,0,5,1,5,1,0,0,kept
 188,w0367,delay_tolerant,0,5,1,5,1,0,0,kept
-189,w0368,delay_tolerant,0,6,2,4,2,1,0,less IT energy for its work
-190,w0451,time_sensitive,0,2,2,8,2,1,0,faster server; less IT energy for its work; cooler server
+189,w0368,delay_tolerant,0,6,2,4,2,1,0,less IT energy for its work; cooler server
+190,w0451,time_sensitive,0,2,2,4,2,1,0,faster server; less IT energy for its work
 191,w0224,delay_tolerant,0,1,1,7,1,1,0,faster server; less IT energy for its work
 192,w0644,delay_tolerant,0,2,2,4,2,1,0,faster server; less IT energy for its work
-193,w0225,time_sensitive,0,9,1,5,1,1,0,less IT energy for its work
-194,w0584,delay_tolerant,0,3,1,3,1,0,0,kept
-195,w0541,time_sensitive,0,8,2,10,2,1,0,less IT energy for its work
-196,w0539,delay_tolerant,0,9,1,1,1,1,0,less IT energy for its work
-197,w0034,delay_tolerant,0,7,1,3,1,1,0,cooler server
-198,w0708,delay_tolerant,0,7,1,1,1,1,0,cooler server
+193,w0225,time_sensitive,0,9,1,9,1,0,0,kept
+194,w0584,delay_tolerant,0,3,1,1,1,1,0,cooler server
+195,w0541,time_sensitive,0,8,2,2,2,1,0,less IT energy for its work
+196,w0539,delay_tolerant,0,9,1,9,1,0,0,kept
+197,w0034,delay_tolerant,0,7,1,1,1,1,0,cooler server
+198,w0708,delay_tolerant,0,7,1,9,1,1,0,faster server; cooler server
 199,w0388,delay_tolerant,0,3,1,3,1,0,0,kept

@@ -24,14 +24,21 @@
   },
   "provenance": {
     "schema_version": 1,
-    "thermasched_version": "1.5.0",
+    "thermasched_version": "1.6.0",
     "made_with": "command line",
-    "created_utc": "2026-11-02T13:28:59Z",
-    "git_commit": "9eb4943",
+    "created_utc": "2026-11-28T03:59:02Z",
+    "git_commit": "161eae3+dirty",
     "scenario_fingerprint": "978117b32158",
-    "scenario_built_with": "1.5.0",
+    "scenario_built_with": "1.6.0",
     "highspy": "1.15.1",
-    "python": "3.12.3"
+    "python": "3.12.13",
+    "machine": {
+      "os": "macOS 26.6.2",
+      "cpu": "Apple M4",
+      "cores": 10,
+      "memory_gb": 16.0,
+      "python": "3.12.13"
+    }
   },
   "settings": {
     "scenario": "servers10_heavy",
@@ -54,6 +61,8 @@
     "fixed_cp_flow_Lmin": null,
     "fixed_cp_coolant_C": null,
     "priority": true,
+    "start_at_arrival": false,
+    "planner_dpf": true,
     "zone_map": null,
     "carbon_file": null,
     "ci_flat": false,
@@ -69,13 +78,15 @@
     "tick_time_limit_s": 60.0,
     "tick_no_schedule_limit_s": 300.0,
     "n_ticks_extended": 1,
-    "n_ticks_optimal": 259,
-    "n_ticks_time_limit": 29,
+    "n_ticks_optimal": 267,
+    "n_ticks_time_limit": 21,
     "n_ticks_no_bound": 0,
-    "total_solve_s": 4792.757565788999,
-    "slowest_tick": 171,
-    "slowest_tick_solve_s": 134.49509960400064,
-    "max_mip_gap": 0.2867984713480726,
+    "total_solve_s": 3272.6286787389836,
+    "total_wall_s": 3326.6613269611553,
+    "mean_tick_solve_s": 11.363294023399249,
+    "slowest_tick": 137,
+    "slowest_tick_solve_s": 295.7651684169832,
+    "max_mip_gap": 0.008654786079621673,
     "resumed_from_tick": null,
     "stuck": null,
     "ticks_file": "ticks.csv"
@@ -230,67 +241,67 @@
     "valid": true,
     "violations": [],
     "metrics": {
-      "carbon_kg": 47.32477065747923,
-      "E_IT_kWh": 67.26614677604167,
-      "E_crac_kWh": 8.870584007881686,
+      "carbon_kg": 47.196634939251716,
+      "E_IT_kWh": 67.05865697135417,
+      "E_crac_kWh": 8.893765940038023,
       "E_cp_kWh": 6.94144440270473e-05,
-      "Q_cp_kWh": 19.055029364057624,
+      "Q_cp_kWh": 18.844284482390506,
       "E_fan_kWh": 0.0,
-      "E_total_kWh": 76.13680019836738,
+      "E_total_kWh": 75.9524923258362,
       "n_late": 0,
       "n_noncompliant": 0,
-      "mean_wait_RT": 1.0710382513661203,
-      "max_wait_RT": 23.0,
-      "mean_wait_DT": 8.895486935866984,
+      "mean_wait_RT": 2.060109289617486,
+      "max_wait_RT": 34.0,
+      "mean_wait_DT": 10.251781472684085,
       "max_wait_DT": 96.0,
       "n_priority_violations": 0,
-      "hottest_T_C": 76.09136405537018,
-      "mean_T_C": 58.896650188339784,
-      "min_headroom_C": 13.908635944629822,
-      "mean_headroom_C": 31.103349811660227,
-      "periods_above_dvfs": 103,
+      "hottest_T_C": 75.91093621454874,
+      "mean_T_C": 58.98597550850744,
+      "min_headroom_C": 14.089063785451259,
+      "mean_headroom_C": 31.01402449149257,
+      "periods_above_dvfs": 131,
       "periods_above_cap": 0,
       "n_throttled_servers": 3,
-      "n_reassigned": 520,
-      "n_cross_zone": 289,
+      "n_reassigned": 499,
+      "n_cross_zone": 272,
       "hottest_server": 6,
-      "hottest_period": 121,
+      "hottest_period": 79,
       "n_unplaced": 0,
-      "min_DPF": 0.983498575482803
+      "min_DPF": 0.986226644436023
     },
     "totals": {
-      "E_IT_kWh": 67.26614677604167,
-      "E_crac_kWh": 8.870584007881686,
+      "E_IT_kWh": 67.05865697135417,
+      "E_crac_kWh": 8.893765940038023,
       "E_cp_kWh": 6.94144440270473e-05,
       "E_fan_kWh": 0.0,
-      "Q_cp_kWh": 19.055029364057624,
-      "E_total_kWh": 76.13680019836738,
-      "carbon_g": 47324.770657479225,
-      "carbon_kg": 47.32477065747923,
+      "Q_cp_kWh": 18.844284482390506,
+      "E_total_kWh": 75.9524923258362,
+      "carbon_g": 47196.634939251715,
+      "carbon_kg": 47.196634939251716,
       "n_workloads": 604,
       "n_unplaced": 0,
       "n_late": 0,
       "n_wait_exceeded": 0,
       "n_work_short": 0,
       "n_noncompliant": 0,
-      "mean_wait_RT": 1.0710382513661203,
-      "max_wait_RT": 23.0,
-      "mean_wait_DT": 8.895486935866984,
+      "mean_wait_RT": 2.060109289617486,
+      "max_wait_RT": 34.0,
+      "mean_wait_DT": 10.251781472684085,
       "max_wait_DT": 96.0,
-      "hottest_T_C": 76.09136405537018,
+      "hottest_T_C": 75.91093621454874,
       "hottest_server": 6,
-      "hottest_period": 121,
-      "min_headroom_C": 13.908635944629822,
-      "periods_above_dvfs": 103,
+      "hottest_period": 79,
+      "min_headroom_C": 14.089063785451259,
+      "periods_above_dvfs": 131,
       "periods_above_cap": 0,
-      "min_DPF": 0.983498575482803,
+      "min_DPF": 0.986226644436023,
       "n_throttled_servers": 3,
-      "mean_T_C": 58.896650188339784,
-      "mean_headroom_C": 31.103349811660227,
+      "mean_T_C": 58.98597550850744,
+      "mean_headroom_C": 31.01402449149257,
       "n_priority_violations": 0,
       "E_crac_by_zone_kWh": [
-        4.623756144816257,
-        4.2468278630654295
+        4.713911154026059,
+        4.179854786011965
       ]
     },
     "compliance_flags": {
@@ -313,21 +324,21 @@
   "comparison": {
     "carbon_kg": {
       "baseline": 54.34230298766147,
-      "optimized": 47.32477065747923,
-      "diff": -7.017532330182242,
-      "pct": -12.91357182962155
+      "optimized": 47.196634939251716,
+      "diff": -7.145668048409753,
+      "pct": -13.14936551369969
     },
     "E_IT_kWh": {
       "baseline": 68.12365089062499,
-      "optimized": 67.26614677604167,
-      "diff": -0.8575041145833211,
-      "pct": -1.2587465635981185
+      "optimized": 67.05865697135417,
+      "diff": -1.0649939192708189,
+      "pct": -1.5633247856617456
     },
     "E_crac_kWh": {
       "baseline": 19.17631467309652,
-      "optimized": 8.870584007881686,
-      "diff": -10.305730665214835,
-      "pct": -53.741977230240686
+      "optimized": 8.893765940038023,
+      "diff": -10.282548733058498,
+      "pct": -53.62108887107718
     },
     "E_cp_kWh": {
       "baseline": 6.94144440270473e-05,
@@ -337,9 +348,9 @@
     },
     "Q_cp_kWh": {
       "baseline": 16.81550335128794,
-      "optimized": 19.055029364057624,
-      "diff": 2.2395260127696837,
-      "pct": 13.3182216790326
+      "optimized": 18.844284482390506,
+      "diff": 2.0287811311025656,
+      "pct": 12.06494440707406
     },
     "E_fan_kWh": {
       "baseline": 0.0,
@@ -349,9 +360,9 @@
     },
     "E_total_kWh": {
       "baseline": 87.30003497816554,
-      "optimized": 76.13680019836738,
-      "diff": -11.16323477979816,
-      "pct": -12.787205391830799
+      "optimized": 75.9524923258362,
+      "diff": -11.347542652329338,
+      "pct": -12.998325436143816
     },
     "n_late": {
       "baseline": 0,
@@ -367,20 +378,20 @@
     },
     "mean_wait_RT": {
       "baseline": 0.0,
-      "optimized": 1.0710382513661203,
-      "diff": 1.0710382513661203,
+      "optimized": 2.060109289617486,
+      "diff": 2.060109289617486,
       "pct": null
     },
     "max_wait_RT": {
       "baseline": 0.0,
-      "optimized": 23.0,
-      "diff": 23.0,
+      "optimized": 34.0,
+      "diff": 34.0,
       "pct": null
     },
     "mean_wait_DT": {
       "baseline": 0.0,
-      "optimized": 8.895486935866984,
-      "diff": 8.895486935866984,
+      "optimized": 10.251781472684085,
+      "diff": 10.251781472684085,
       "pct": null
     },
     "max_wait_DT": {
@@ -397,32 +408,32 @@
     },
     "hottest_T_C": {
       "baseline": 66.69138276716153,
-      "optimized": 76.09136405537018,
-      "diff": 9.39998128820865,
-      "pct": 14.09474642477671
+      "optimized": 75.91093621454874,
+      "diff": 9.219553447387213,
+      "pct": 13.82420496449336
     },
     "mean_T_C": {
       "baseline": 51.35648893715621,
-      "optimized": 58.896650188339784,
-      "diff": 7.5401612511835765,
-      "pct": 14.682003009221102
+      "optimized": 58.98597550850744,
+      "diff": 7.629486571351229,
+      "pct": 14.855934915424733
     },
     "min_headroom_C": {
       "baseline": 23.308617232838472,
-      "optimized": 13.908635944629822,
-      "diff": -9.39998128820865,
-      "pct": -40.32835236131226
+      "optimized": 14.089063785451259,
+      "diff": -9.219553447387213,
+      "pct": -39.55427023100365
     },
     "mean_headroom_C": {
       "baseline": 38.64351106284379,
-      "optimized": 31.103349811660227,
-      "diff": -7.540161251183566,
-      "pct": -19.51210188670854
+      "optimized": 31.01402449149257,
+      "diff": -7.629486571351222,
+      "pct": -19.743254071670176
     },
     "periods_above_dvfs": {
       "baseline": 0,
-      "optimized": 103,
-      "diff": 103,
+      "optimized": 131,
+      "diff": 131,
       "pct": null
     },
     "periods_above_cap": {
@@ -439,27 +450,27 @@
     },
     "n_reassigned": {
       "baseline": 0,
-      "optimized": 520,
-      "diff": 520,
+      "optimized": 499,
+      "diff": 499,
       "pct": null
     },
     "n_cross_zone": {
       "baseline": 0,
-      "optimized": 289,
-      "diff": 289,
+      "optimized": 272,
+      "diff": 272,
       "pct": null
     }
   },
   "solver": {
     "status": "time_limit",
-    "solver_status_text": "per tick: 259 of 288 optimal, 29 at the tick time limit",
-    "solve_time_s": 4792.757565788999,
-    "mip_gap": 0.2867984713480726,
-    "objective_g": 47324.7706574792,
+    "solver_status_text": "per tick: 267 of 288 optimal, 21 at the tick time limit",
+    "solve_time_s": 3272.6286787389836,
+    "mip_gap": 0.008654786079621673,
+    "objective_g": 47196.63493925171,
     "best_bound_g": null,
-    "n_variables": 75834,
-    "n_binaries": 37132,
-    "n_constraints": 120325,
+    "n_variables": 78710,
+    "n_binaries": 39089,
+    "n_constraints": 126002,
     "relaxed": [],
     "has_schedule": true,
     "notes": [
@@ -483,7 +494,7 @@
       "Cold plates fixed (cp_mode fixed): every plate runs at 0.3 L/min and 20 C coolant in every period. The drive is max(0, T_prev - coolant), with one on/off binary per server and period.",
       "Per-tick re-planning: the model above is solved once per tick over a window from the tick to the end of the horizon, holding only the workloads that have arrived; running workloads keep their server and start and count only the work they have left; T0 is each server's temperature at the end of the previous tick (Eq. 30), and the supply temperatures of the previous ticks bound the ramps (35)-(36). Only the tick's own decisions are kept.",
       "Each tick starts from the previous tick's plan, with the workloads that arrived since placed by the baseline rule (arrival order, earliest start with room for cores and memory, least loaded server first); the solver may change any of it. A tick with no schedule at the tick time limit is solved again until the no-schedule limit.",
-      "288 ticks: 259 solved to the gap, 29 stopped at the tick time limit (slowest 134.5 s, tick 171). The objective is the sum of each tick's own carbon for its period; the gap shown is the largest of any tick."
+      "288 ticks: 267 solved to the gap, 21 stopped at the tick time limit (slowest 295.8 s, tick 137). The objective is the sum of each tick's own carbon for its period; the gap shown is the largest of any tick."
     ]
   },
   "infeasibility": null,
@@ -493,9 +504,9 @@
     },
     "optimizer_objective_equals_evaluator_carbon": {
       "passed": true,
-      "optimizer_objective_g": 47324.7706574792,
-      "evaluator_carbon_g": 47324.770657479225,
-      "relative_difference": 4.612356814263947e-16
+      "optimizer_objective_g": 47196.63493925171,
+      "evaluator_carbon_g": 47196.634939251715,
+      "relative_difference": 1.541626351867785e-16
     },
     "optimized_schedule_valid_under_evaluator": {
       "passed": true,

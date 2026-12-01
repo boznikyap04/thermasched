@@ -20,16 +20,21 @@
   },
   "provenance": {
     "schema_version": 1,
-    "thermasched_version": "1.5.0",
-    "relabelled_from": "1.4.0",
-    "relabel_note": "solved with the code of release 1.5.0 (commit below) before its version number was set",
+    "thermasched_version": "1.6.0",
     "made_with": "command line",
-    "created_utc": "2026-10-29T15:45:16Z",
-    "git_commit": "e4ffe45",
+    "created_utc": "2026-11-25T18:54:31Z",
+    "git_commit": "161eae3+dirty",
     "scenario_fingerprint": "2ac3a873a2cb",
-    "scenario_built_with": "1.4.0",
+    "scenario_built_with": "1.6.0",
     "highspy": "1.15.1",
-    "python": "3.12.3"
+    "python": "3.12.13",
+    "machine": {
+      "os": "macOS 26.6.2",
+      "cpu": "Apple M4",
+      "cores": 10,
+      "memory_gb": 16.0,
+      "python": "3.12.13"
+    }
   },
   "settings": {
     "scenario": "servers6_light",
@@ -52,6 +57,8 @@
     "fixed_cp_flow_Lmin": null,
     "fixed_cp_coolant_C": null,
     "priority": true,
+    "start_at_arrival": false,
+    "planner_dpf": true,
     "zone_map": [
       1,
       1,
@@ -77,11 +84,13 @@
     "n_ticks_optimal": 288,
     "n_ticks_time_limit": 0,
     "n_ticks_no_bound": 0,
-    "total_solve_s": 2003.6877580109997,
-    "slowest_tick": 60,
-    "slowest_tick_solve_s": 39.72540125199998,
-    "max_mip_gap": 0.0009708393806324429,
-    "resumed_from_tick": null,
+    "total_solve_s": 1034.5217588669402,
+    "total_wall_s": 1054.1153673270455,
+    "mean_tick_solve_s": 3.5920894405102093,
+    "slowest_tick": 52,
+    "slowest_tick_solve_s": 22.28252587500174,
+    "max_mip_gap": 0.0009708393806325659,
+    "resumed_from_tick": 188,
     "stuck": null,
     "ticks_file": "ticks.csv"
   },
@@ -454,8 +463,8 @@
   "solver": {
     "status": "optimal",
     "solver_status_text": "per tick: 288 of 288 optimal, 0 at the tick time limit",
-    "solve_time_s": 2003.6877580109997,
-    "mip_gap": 0.0009708393806324429,
+    "solve_time_s": 1034.5217588669402,
+    "mip_gap": 0.0009708393806325659,
     "objective_g": 24412.23705627723,
     "best_bound_g": null,
     "n_variables": 28632,
@@ -483,7 +492,7 @@
       "Cold plates: 2 on 2 server(s). Each picks one of the flow settings [0.1, 0.15, 0.2, 0.25, 0.3] L/min per period (one-hot), so its resistance and the cubic pump power of Eq. (48) are lookups. T_prev - coolant is split into d_j <= d_max*b_j, so Q_cp <= n*sum G_j*d_j is linear (G_j = min(1/R_j, flow_j*c_pw)); Q_cp <= P_IT and Q_cp <= n*0.3 kW. T_prev is the previous period's temperature, and d_j >= 0 keeps the coolant at or below it.",
       "Per-tick re-planning: the model above is solved once per tick over a window from the tick to the end of the horizon, holding only the workloads that have arrived; running workloads keep their server and start and count only the work they have left; T0 is each server's temperature at the end of the previous tick (Eq. 30), and the supply temperatures of the previous ticks bound the ramps (35)-(36). Only the tick's own decisions are kept.",
       "Each tick starts from the previous tick's plan, with the workloads that arrived since placed by the baseline rule (arrival order, earliest start with room for cores and memory, least loaded server first); the solver may change any of it. A tick with no schedule at the tick time limit is solved again until the no-schedule limit.",
-      "288 ticks: 288 solved to the gap, 0 stopped at the tick time limit (slowest 39.7 s, tick 60). The objective is the sum of each tick's own carbon for its period; the gap shown is the largest of any tick."
+      "288 ticks: 288 solved to the gap, 0 stopped at the tick time limit (slowest 22.3 s, tick 52). The objective is the sum of each tick's own carbon for its period; the gap shown is the largest of any tick."
     ]
   },
   "infeasibility": null,

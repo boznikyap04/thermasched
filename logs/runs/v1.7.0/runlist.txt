@@ -1,0 +1,84 @@
+servers6__base                       python -m scheduler.run --scenario servers6 --run-name base --results-dir _mac/results --per-tick
+servers6_light__base                 python -m scheduler.run --scenario servers6_light --run-name base --results-dir _mac/results --per-tick
+servers6_heavy__base                 python -m scheduler.run --scenario servers6_heavy --run-name base --results-dir _mac/results --per-tick
+servers6_light__s1_t1_zones          python -m scheduler.run --scenario servers6_light --run-name s1_t1_zones --zone-map 1,1,2,2,2,2 --results-dir _mac/results --per-tick
+servers6__s1_t1_zones                python -m scheduler.run --scenario servers6 --run-name s1_t1_zones --zone-map 1,1,2,2,2,2 --results-dir _mac/results --per-tick
+servers6_heavy__s1_t1_zones          python -m scheduler.run --scenario servers6_heavy --run-name s1_t1_zones --zone-map 1,1,2,2,2,2 --results-dir _mac/results --per-tick
+servers6_light__s1_t2_same_zone      python -m scheduler.run --scenario servers6_light --run-name s1_t2_same_zone --reassignment same_zone --results-dir _mac/results --per-tick
+servers6__s1_t2_same_zone            python -m scheduler.run --scenario servers6 --run-name s1_t2_same_zone --reassignment same_zone --results-dir _mac/results --per-tick
+servers6_heavy__s1_t2_same_zone      python -m scheduler.run --scenario servers6_heavy --run-name s1_t2_same_zone --reassignment same_zone --results-dir _mac/results --per-tick
+servers6_light__s1_t3_one_zone       python -m scheduler.run --scenario servers6_light --run-name s1_t3_one_zone --zone-map 1,1,1,1,1,1 --results-dir _mac/results --per-tick
+servers6__s1_t3_one_zone             python -m scheduler.run --scenario servers6 --run-name s1_t3_one_zone --zone-map 1,1,1,1,1,1 --results-dir _mac/results --per-tick
+servers6_heavy__s1_t3_one_zone       python -m scheduler.run --scenario servers6_heavy --run-name s1_t3_one_zone --zone-map 1,1,1,1,1,1 --results-dir _mac/results --per-tick
+servers6_light__s2_t1_crac           python -m scheduler.run --scenario servers6_light --run-name s2_t1_crac --cp-mode fixed --results-dir _mac/results --per-tick
+servers6__s2_t1_crac                 python -m scheduler.run --scenario servers6 --run-name s2_t1_crac --cp-mode fixed --results-dir _mac/results --per-tick
+servers6_heavy__s2_t1_crac           python -m scheduler.run --scenario servers6_heavy --run-name s2_t1_crac --cp-mode fixed --results-dir _mac/results --per-tick
+servers6_light__s2_t2_cold_plate     python -m scheduler.run --scenario servers6_light --run-name s2_t2_cold_plate --supply-temp-mode fixed --results-dir _mac/results --per-tick
+servers6__s2_t2_cold_plate           python -m scheduler.run --scenario servers6 --run-name s2_t2_cold_plate --supply-temp-mode fixed --results-dir _mac/results --per-tick
+servers6_heavy__s2_t2_cold_plate     python -m scheduler.run --scenario servers6_heavy --run-name s2_t2_cold_plate --supply-temp-mode fixed --results-dir _mac/results --per-tick
+servers6_light__s3_t1_hmin_high      python -m scheduler.run --scenario servers6_light --run-name s3_t1_hmin_high --h-min 19 --results-dir _mac/results --per-tick
+servers6__s3_t1_hmin_high            python -m scheduler.run --scenario servers6 --run-name s3_t1_hmin_high --h-min 19 --results-dir _mac/results --per-tick
+servers6_heavy__s3_t1_hmin_high      python -m scheduler.run --scenario servers6_heavy --run-name s3_t1_hmin_high --h-min 19 --results-dir _mac/results --per-tick
+servers6_light__s3_t2_hmin_med       python -m scheduler.run --scenario servers6_light --run-name s3_t2_hmin_med --h-min 15 --results-dir _mac/results --per-tick
+servers6__s3_t2_hmin_med             python -m scheduler.run --scenario servers6 --run-name s3_t2_hmin_med --h-min 15 --results-dir _mac/results --per-tick
+servers6_heavy__s3_t2_hmin_med       python -m scheduler.run --scenario servers6_heavy --run-name s3_t2_hmin_med --h-min 15 --results-dir _mac/results --per-tick
+servers6_light__s3_t3_hmin_low       python -m scheduler.run --scenario servers6_light --run-name s3_t3_hmin_low --h-min 5 --results-dir _mac/results --per-tick
+servers6__s3_t3_hmin_low             python -m scheduler.run --scenario servers6 --run-name s3_t3_hmin_low --h-min 5 --results-dir _mac/results --per-tick
+servers6_heavy__s3_t3_hmin_low       python -m scheduler.run --scenario servers6_heavy --run-name s3_t3_hmin_low --h-min 5 --results-dir _mac/results --per-tick
+servers6_light__s4_t1_no_moves       python -m scheduler.run --scenario servers6_light --run-name s4_t1_no_moves --reassignment none --results-dir _mac/results --per-tick
+servers6__s4_t1_no_moves             python -m scheduler.run --scenario servers6 --run-name s4_t1_no_moves --reassignment none --results-dir _mac/results --per-tick
+servers6_heavy__s4_t1_no_moves       python -m scheduler.run --scenario servers6_heavy --run-name s4_t1_no_moves --reassignment none --results-dir _mac/results --per-tick
+servers6_light__s4_t2_blind          python -m scheduler.run --scenario servers6_light --run-name s4_t2_blind --thermal-blind --results-dir _mac/results --per-tick
+servers6__s4_t2_blind                python -m scheduler.run --scenario servers6 --run-name s4_t2_blind --thermal-blind --results-dir _mac/results --per-tick
+servers6_heavy__s4_t2_blind          python -m scheduler.run --scenario servers6_heavy --run-name s4_t2_blind --thermal-blind --results-dir _mac/results --per-tick
+servers6_light__s4_t3a_ci_flat       python -m scheduler.run --scenario servers6_light --run-name s4_t3a_ci_flat --ci-flat --results-dir _mac/results --per-tick
+servers6__s4_t3a_ci_flat             python -m scheduler.run --scenario servers6 --run-name s4_t3a_ci_flat --ci-flat --results-dir _mac/results --per-tick
+servers6_heavy__s4_t3a_ci_flat       python -m scheduler.run --scenario servers6_heavy --run-name s4_t3a_ci_flat --ci-flat --results-dir _mac/results --per-tick
+servers6_light_swing__s4_t3b_ci_swing python -m scheduler.run --scenario servers6_light_swing --run-name s4_t3b_ci_swing --results-dir _mac/results --per-tick
+servers6_swing__s4_t3b_ci_swing      python -m scheduler.run --scenario servers6_swing --run-name s4_t3b_ci_swing --results-dir _mac/results --per-tick
+servers6_heavy_swing__s4_t3b_ci_swing python -m scheduler.run --scenario servers6_heavy_swing --run-name s4_t3b_ci_swing --results-dir _mac/results --per-tick
+servers6_light__s5_t1_no_wait        python -m scheduler.run --scenario servers6_light --run-name s5_t1_no_wait --start-at-arrival --no-planner-dpf --results-dir _mac/results --per-tick
+servers6__s5_t1_no_wait              python -m scheduler.run --scenario servers6 --run-name s5_t1_no_wait --start-at-arrival --no-planner-dpf --results-dir _mac/results --per-tick
+servers6_heavy__s5_t1_no_wait        python -m scheduler.run --scenario servers6_heavy --run-name s5_t1_no_wait --start-at-arrival --no-planner-dpf --results-dir _mac/results --per-tick
+servers6_light__s5_t2_no_dpf         python -m scheduler.run --scenario servers6_light --run-name s5_t2_no_dpf --no-planner-dpf --results-dir _mac/results --per-tick
+servers6__s5_t2_no_dpf               python -m scheduler.run --scenario servers6 --run-name s5_t2_no_dpf --no-planner-dpf --results-dir _mac/results --per-tick
+servers6_heavy__s5_t2_no_dpf         python -m scheduler.run --scenario servers6_heavy --run-name s5_t2_no_dpf --no-planner-dpf --results-dir _mac/results --per-tick
+servers10_light__base                python -m scheduler.run --scenario servers10_light --run-name base --results-dir _mac/results --per-tick
+servers10__base                      python -m scheduler.run --scenario servers10 --run-name base --results-dir _mac/results --per-tick
+servers10_heavy__base                python -m scheduler.run --scenario servers10_heavy --run-name base --results-dir _mac/results --per-tick
+servers10_light__s1_t1_zones         python -m scheduler.run --scenario servers10_light --run-name s1_t1_zones --zone-map 1,1,1,2,2,2,2,2,2,2 --results-dir _mac/results --per-tick
+servers10__s1_t1_zones               python -m scheduler.run --scenario servers10 --run-name s1_t1_zones --zone-map 1,1,1,2,2,2,2,2,2,2 --results-dir _mac/results --per-tick
+servers10_heavy__s1_t1_zones         python -m scheduler.run --scenario servers10_heavy --run-name s1_t1_zones --zone-map 1,1,1,2,2,2,2,2,2,2 --results-dir _mac/results --per-tick
+servers10_light__s1_t2_same_zone     python -m scheduler.run --scenario servers10_light --run-name s1_t2_same_zone --reassignment same_zone --results-dir _mac/results --per-tick
+servers10__s1_t2_same_zone           python -m scheduler.run --scenario servers10 --run-name s1_t2_same_zone --reassignment same_zone --results-dir _mac/results --per-tick
+servers10_heavy__s1_t2_same_zone     python -m scheduler.run --scenario servers10_heavy --run-name s1_t2_same_zone --reassignment same_zone --results-dir _mac/results --per-tick
+servers10_light__s1_t3_one_zone      python -m scheduler.run --scenario servers10_light --run-name s1_t3_one_zone --zone-map 1,1,1,1,1,1,1,1,1,1 --results-dir _mac/results --per-tick
+servers10__s1_t3_one_zone            python -m scheduler.run --scenario servers10 --run-name s1_t3_one_zone --zone-map 1,1,1,1,1,1,1,1,1,1 --results-dir _mac/results --per-tick
+servers10_heavy__s1_t3_one_zone      python -m scheduler.run --scenario servers10_heavy --run-name s1_t3_one_zone --zone-map 1,1,1,1,1,1,1,1,1,1 --results-dir _mac/results --per-tick
+servers10_light__s2_t1_crac          python -m scheduler.run --scenario servers10_light --run-name s2_t1_crac --cp-mode fixed --results-dir _mac/results --per-tick
+servers10__s2_t1_crac                python -m scheduler.run --scenario servers10 --run-name s2_t1_crac --cp-mode fixed --results-dir _mac/results --per-tick
+servers10_heavy__s2_t1_crac          python -m scheduler.run --scenario servers10_heavy --run-name s2_t1_crac --cp-mode fixed --results-dir _mac/results --per-tick
+servers10_light__s2_t2_cold_plate    python -m scheduler.run --scenario servers10_light --run-name s2_t2_cold_plate --supply-temp-mode fixed --results-dir _mac/results --per-tick
+servers10__s2_t2_cold_plate          python -m scheduler.run --scenario servers10 --run-name s2_t2_cold_plate --supply-temp-mode fixed --results-dir _mac/results --per-tick
+servers10_heavy__s2_t2_cold_plate    python -m scheduler.run --scenario servers10_heavy --run-name s2_t2_cold_plate --supply-temp-mode fixed --results-dir _mac/results --per-tick
+servers10_light__s3_t1_hmin_high     python -m scheduler.run --scenario servers10_light --run-name s3_t1_hmin_high --h-min 19 --results-dir _mac/results --per-tick
+servers10__s3_t1_hmin_high           python -m scheduler.run --scenario servers10 --run-name s3_t1_hmin_high --h-min 19 --results-dir _mac/results --per-tick
+servers10_heavy__s3_t1_hmin_high     python -m scheduler.run --scenario servers10_heavy --run-name s3_t1_hmin_high --h-min 19 --results-dir _mac/results --per-tick
+servers10_light__s3_t2_hmin_med      python -m scheduler.run --scenario servers10_light --run-name s3_t2_hmin_med --h-min 15 --results-dir _mac/results --per-tick
+servers10__s3_t2_hmin_med            python -m scheduler.run --scenario servers10 --run-name s3_t2_hmin_med --h-min 15 --results-dir _mac/results --per-tick
+servers10_heavy__s3_t2_hmin_med      python -m scheduler.run --scenario servers10_heavy --run-name s3_t2_hmin_med --h-min 15 --results-dir _mac/results --per-tick
+servers10_light__s3_t3_hmin_low      python -m scheduler.run --scenario servers10_light --run-name s3_t3_hmin_low --h-min 5 --results-dir _mac/results --per-tick
+servers10__s3_t3_hmin_low            python -m scheduler.run --scenario servers10 --run-name s3_t3_hmin_low --h-min 5 --results-dir _mac/results --per-tick
+servers10_heavy__s3_t3_hmin_low      python -m scheduler.run --scenario servers10_heavy --run-name s3_t3_hmin_low --h-min 5 --results-dir _mac/results --per-tick
+servers10_light__s4_t1_no_moves      python -m scheduler.run --scenario servers10_light --run-name s4_t1_no_moves --reassignment none --results-dir _mac/results --per-tick
+servers10__s4_t1_no_moves            python -m scheduler.run --scenario servers10 --run-name s4_t1_no_moves --reassignment none --results-dir _mac/results --per-tick
+servers10_heavy__s4_t1_no_moves      python -m scheduler.run --scenario servers10_heavy --run-name s4_t1_no_moves --reassignment none --results-dir _mac/results --per-tick
+servers10_light__s4_t2_blind         python -m scheduler.run --scenario servers10_light --run-name s4_t2_blind --thermal-blind --results-dir _mac/results --per-tick
+servers10__s4_t2_blind               python -m scheduler.run --scenario servers10 --run-name s4_t2_blind --thermal-blind --results-dir _mac/results --per-tick
+servers10_heavy__s4_t2_blind         python -m scheduler.run --scenario servers10_heavy --run-name s4_t2_blind --thermal-blind --results-dir _mac/results --per-tick
+servers10_light__s4_t3a_ci_flat      python -m scheduler.run --scenario servers10_light --run-name s4_t3a_ci_flat --ci-flat --results-dir _mac/results --per-tick
+servers10__s4_t3a_ci_flat            python -m scheduler.run --scenario servers10 --run-name s4_t3a_ci_flat --ci-flat --results-dir _mac/results --per-tick
+servers10_heavy__s4_t3a_ci_flat      python -m scheduler.run --scenario servers10_heavy --run-name s4_t3a_ci_flat --ci-flat --results-dir _mac/results --per-tick
+servers10_light_swing__s4_t3b_ci_swing python -m scheduler.run --scenario servers10_light_swing --run-name s4_t3b_ci_swing --results-dir _mac/results --per-tick
+servers10_swing__s4_t3b_ci_swing     python -m scheduler.run --scenario servers10_swing --run-name s4_t3b_ci_swing --results-dir _mac/results --per-tick
+servers10_heavy_swing__s4_t3b_ci_swing python -m scheduler.run --scenario servers10_heavy_swing --run-name s4_t3b_ci_swing --results-dir _mac/results --per-tick

@@ -24,14 +24,21 @@
   },
   "provenance": {
     "schema_version": 1,
-    "thermasched_version": "1.5.0",
+    "thermasched_version": "1.6.0",
     "made_with": "command line",
-    "created_utc": "2026-11-02T14:08:58Z",
-    "git_commit": "9eb4943",
+    "created_utc": "2026-11-28T10:08:52Z",
+    "git_commit": "161eae3+dirty",
     "scenario_fingerprint": "978117b32158",
-    "scenario_built_with": "1.5.0",
+    "scenario_built_with": "1.6.0",
     "highspy": "1.15.1",
-    "python": "3.12.3"
+    "python": "3.12.13",
+    "machine": {
+      "os": "macOS 26.6.2",
+      "cpu": "Apple M4",
+      "cores": 10,
+      "memory_gb": 16.0,
+      "python": "3.12.13"
+    }
   },
   "settings": {
     "scenario": "servers10_heavy",
@@ -54,6 +61,8 @@
     "fixed_cp_flow_Lmin": null,
     "fixed_cp_coolant_C": null,
     "priority": true,
+    "start_at_arrival": false,
+    "planner_dpf": true,
     "zone_map": null,
     "carbon_file": null,
     "ci_flat": false,
@@ -65,24 +74,26 @@
   "mode": "per_tick",
   "per_tick": {
     "outcome": "stuck",
-    "n_ticks": 145,
+    "n_ticks": 152,
     "tick_time_limit_s": 60.0,
     "tick_no_schedule_limit_s": 300.0,
-    "n_ticks_extended": 6,
-    "n_ticks_optimal": 144,
+    "n_ticks_extended": 4,
+    "n_ticks_optimal": 151,
     "n_ticks_time_limit": 0,
     "n_ticks_no_bound": 0,
-    "total_solve_s": 3423.4800826460005,
-    "slowest_tick": 144,
-    "slowest_tick_solve_s": 242.42703840800004,
-    "max_mip_gap": 0.0008494283921882158,
+    "total_solve_s": 2860.1064719614515,
+    "total_wall_s": 2890.989436791191,
+    "mean_tick_solve_s": 18.816489947114814,
+    "slowest_tick": 152,
+    "slowest_tick_solve_s": 222.98671279198606,
+    "max_mip_gap": 0.000994267423207939,
     "resumed_from_tick": null,
     "stuck": {
-      "tick": 145,
+      "tick": 152,
       "status": "no_solution",
       "solver_status_text": "Time limit reached",
-      "n_waiting": 60,
-      "n_running": 90,
+      "n_waiting": 89,
+      "n_running": 62,
       "limits": [
         "tick_time_limit"
       ],
@@ -381,8 +392,8 @@
   },
   "solver": {
     "status": "no_solution",
-    "solver_status_text": "stuck at tick 145: no schedule found within the tick time limit",
-    "solve_time_s": 3423.4800826460005,
+    "solver_status_text": "stuck at tick 152: no schedule found within the tick time limit",
+    "solve_time_s": 2860.1064719614515,
     "mip_gap": null,
     "objective_g": null,
     "best_bound_g": null,
@@ -392,7 +403,7 @@
     "relaxed": [],
     "has_schedule": false,
     "notes": [
-      "Per-tick re-planning stopped at tick 145 of 288: no valid schedule. Limit: no schedule found within the tick time limit. HiGHS found no schedule within the tick time limit (60 s, then up to 300 s in all); whether one exists is not known."
+      "Per-tick re-planning stopped at tick 152 of 288: no valid schedule. Limit: no schedule found within the tick time limit. HiGHS found no schedule within the tick time limit (60 s, then up to 300 s in all); whether one exists is not known."
     ]
   },
   "infeasibility": null,

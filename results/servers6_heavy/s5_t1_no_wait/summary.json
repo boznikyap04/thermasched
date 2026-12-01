@@ -20,14 +20,21 @@
   },
   "provenance": {
     "schema_version": 1,
-    "thermasched_version": "1.5.1",
+    "thermasched_version": "1.6.0",
     "made_with": "command line",
-    "created_utc": "2026-11-11T11:15:01Z",
-    "git_commit": "12a8e6f",
+    "created_utc": "2026-11-27T05:16:11Z",
+    "git_commit": "161eae3+dirty",
     "scenario_fingerprint": "ba05b028088e",
-    "scenario_built_with": "1.5.1",
+    "scenario_built_with": "1.6.0",
     "highspy": "1.15.1",
-    "python": "3.14.3"
+    "python": "3.12.13",
+    "machine": {
+      "os": "macOS 26.6.2",
+      "cpu": "Apple M4",
+      "cores": 10,
+      "memory_gb": 16.0,
+      "python": "3.12.13"
+    }
   },
   "settings": {
     "scenario": "servers6_heavy",
@@ -70,9 +77,11 @@
     "n_ticks_optimal": 288,
     "n_ticks_time_limit": 0,
     "n_ticks_no_bound": 0,
-    "total_solve_s": 1661.4032248850199,
-    "slowest_tick": 39,
-    "slowest_tick_solve_s": 23.659856999998738,
+    "total_solve_s": 767.2741796301852,
+    "total_wall_s": 778.2213012728898,
+    "mean_tick_solve_s": 2.664146457049254,
+    "slowest_tick": 41,
+    "slowest_tick_solve_s": 12.721054749999894,
     "max_mip_gap": 0.0009529497434815323,
     "resumed_from_tick": null,
     "stuck": null,
@@ -447,7 +456,7 @@
   "solver": {
     "status": "optimal",
     "solver_status_text": "per tick: 288 of 288 optimal, 0 at the tick time limit",
-    "solve_time_s": 1661.4032248850199,
+    "solve_time_s": 767.2741796301852,
     "mip_gap": 0.0009529497434815323,
     "objective_g": 29621.687839809656,
     "best_bound_g": null,
@@ -478,7 +487,7 @@
       "Cold plates: 2 on 2 server(s). Each picks one of the flow settings [0.1, 0.15, 0.2, 0.25, 0.3] L/min per period (one-hot), so its resistance and the cubic pump power of Eq. (48) are lookups. T_prev - coolant is split into d_j <= d_max*b_j, so Q_cp <= n*sum G_j*d_j is linear (G_j = min(1/R_j, flow_j*c_pw)); Q_cp <= P_IT and Q_cp <= n*0.3 kW. T_prev is the previous period's temperature, and d_j >= 0 keeps the coolant at or below it.",
       "Per-tick re-planning: the model above is solved once per tick over a window from the tick to the end of the horizon, holding only the workloads that have arrived; running workloads keep their server and start and count only the work they have left; T0 is each server's temperature at the end of the previous tick (Eq. 30), and the supply temperatures of the previous ticks bound the ramps (35)-(36). Only the tick's own decisions are kept.",
       "Each tick starts from the previous tick's plan, with the workloads that arrived since placed by the baseline rule (arrival order, earliest start with room for cores and memory, least loaded server first); the solver may change any of it. A tick with no schedule at the tick time limit is solved again until the no-schedule limit.",
-      "288 ticks: 288 solved to the gap, 0 stopped at the tick time limit (slowest 23.7 s, tick 39). The objective is the sum of each tick's own carbon for its period; the gap shown is the largest of any tick."
+      "288 ticks: 288 solved to the gap, 0 stopped at the tick time limit (slowest 12.7 s, tick 41). The objective is the sum of each tick's own carbon for its period; the gap shown is the largest of any tick."
     ]
   },
   "infeasibility": null,

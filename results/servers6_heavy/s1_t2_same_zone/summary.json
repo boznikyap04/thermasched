@@ -20,16 +20,21 @@
   },
   "provenance": {
     "schema_version": 1,
-    "thermasched_version": "1.5.0",
-    "relabelled_from": "1.4.0",
-    "relabel_note": "solved with the code of release 1.5.0 (commit below) before its version number was set",
+    "thermasched_version": "1.6.0",
     "made_with": "command line",
-    "created_utc": "2026-10-29T16:54:43Z",
-    "git_commit": "e4ffe45",
+    "created_utc": "2026-11-26T18:38:09Z",
+    "git_commit": "161eae3+dirty",
     "scenario_fingerprint": "ba05b028088e",
-    "scenario_built_with": "1.4.0",
+    "scenario_built_with": "1.6.0",
     "highspy": "1.15.1",
-    "python": "3.12.3"
+    "python": "3.12.13",
+    "machine": {
+      "os": "macOS 26.6.2",
+      "cpu": "Apple M4",
+      "cores": 10,
+      "memory_gb": 16.0,
+      "python": "3.12.13"
+    }
   },
   "settings": {
     "scenario": "servers6_heavy",
@@ -52,6 +57,8 @@
     "fixed_cp_flow_Lmin": null,
     "fixed_cp_coolant_C": null,
     "priority": true,
+    "start_at_arrival": false,
+    "planner_dpf": true,
     "zone_map": null,
     "carbon_file": null,
     "ci_flat": false,
@@ -66,14 +73,16 @@
     "n_ticks": 288,
     "tick_time_limit_s": 60.0,
     "tick_no_schedule_limit_s": 300.0,
-    "n_ticks_extended": 3,
-    "n_ticks_optimal": 245,
-    "n_ticks_time_limit": 43,
+    "n_ticks_extended": 0,
+    "n_ticks_optimal": 240,
+    "n_ticks_time_limit": 48,
     "n_ticks_no_bound": 0,
-    "total_solve_s": 6148.513726879003,
-    "slowest_tick": 154,
-    "slowest_tick_solve_s": 300.33935000899965,
-    "max_mip_gap": 0.008641044526069818,
+    "total_solve_s": 4900.895752074008,
+    "total_wall_s": 4927.970578787848,
+    "mean_tick_solve_s": 17.01699913914586,
+    "slowest_tick": 160,
+    "slowest_tick_solve_s": 71.10066891698807,
+    "max_mip_gap": 0.00789621728265872,
     "resumed_from_tick": null,
     "stuck": null,
     "ticks_file": "ticks.csv"
@@ -224,67 +233,67 @@
     "valid": true,
     "violations": [],
     "metrics": {
-      "carbon_kg": 29.23125139137913,
-      "E_IT_kWh": 41.60506078645833,
-      "E_crac_kWh": 5.367768099047612,
-      "E_cp_kWh": 4.4044235411644836e-05,
-      "Q_cp_kWh": 12.434917174552892,
+      "carbon_kg": 29.17218386073071,
+      "E_IT_kWh": 41.56406465104167,
+      "E_crac_kWh": 5.367237958378159,
+      "E_cp_kWh": 4.145845215292124e-05,
+      "Q_cp_kWh": 12.391676876072838,
       "E_fan_kWh": 0.0,
-      "E_total_kWh": 46.97287292974136,
+      "E_total_kWh": 46.931344067871976,
       "n_late": 0,
       "n_noncompliant": 0,
-      "mean_wait_RT": 1.6991150442477876,
-      "max_wait_RT": 34.0,
-      "mean_wait_DT": 17.78988326848249,
+      "mean_wait_RT": 1.4601769911504425,
+      "max_wait_RT": 27.0,
+      "mean_wait_DT": 22.67704280155642,
       "max_wait_DT": 96.0,
       "n_priority_violations": 0,
-      "hottest_T_C": 75.56813264393442,
-      "mean_T_C": 57.05604623159115,
-      "min_headroom_C": 14.431867356065581,
-      "mean_headroom_C": 32.94395376840885,
-      "periods_above_dvfs": 143,
+      "hottest_T_C": 75.56814497921802,
+      "mean_T_C": 56.95057782577464,
+      "min_headroom_C": 14.431855020781981,
+      "mean_headroom_C": 33.04942217422536,
+      "periods_above_dvfs": 102,
       "periods_above_cap": 0,
       "n_throttled_servers": 1,
-      "n_reassigned": 226,
+      "n_reassigned": 210,
       "n_cross_zone": 0,
       "hottest_server": 3,
-      "hottest_period": 126,
+      "hottest_period": 129,
       "n_unplaced": 0,
-      "min_DPF": 0.9914098344237116
+      "min_DPF": 0.9914096479142236
     },
     "totals": {
-      "E_IT_kWh": 41.60506078645833,
-      "E_crac_kWh": 5.367768099047612,
-      "E_cp_kWh": 4.4044235411644836e-05,
+      "E_IT_kWh": 41.56406465104167,
+      "E_crac_kWh": 5.367237958378159,
+      "E_cp_kWh": 4.145845215292124e-05,
       "E_fan_kWh": 0.0,
-      "Q_cp_kWh": 12.434917174552892,
-      "E_total_kWh": 46.97287292974136,
-      "carbon_g": 29231.25139137913,
-      "carbon_kg": 29.23125139137913,
+      "Q_cp_kWh": 12.391676876072838,
+      "E_total_kWh": 46.931344067871976,
+      "carbon_g": 29172.183860730707,
+      "carbon_kg": 29.17218386073071,
       "n_workloads": 370,
       "n_unplaced": 0,
       "n_late": 0,
       "n_wait_exceeded": 0,
       "n_work_short": 0,
       "n_noncompliant": 0,
-      "mean_wait_RT": 1.6991150442477876,
-      "max_wait_RT": 34.0,
-      "mean_wait_DT": 17.78988326848249,
+      "mean_wait_RT": 1.4601769911504425,
+      "max_wait_RT": 27.0,
+      "mean_wait_DT": 22.67704280155642,
       "max_wait_DT": 96.0,
-      "hottest_T_C": 75.56813264393442,
+      "hottest_T_C": 75.56814497921802,
       "hottest_server": 3,
-      "hottest_period": 126,
-      "min_headroom_C": 14.431867356065581,
-      "periods_above_dvfs": 143,
+      "hottest_period": 129,
+      "min_headroom_C": 14.431855020781981,
+      "periods_above_dvfs": 102,
       "periods_above_cap": 0,
-      "min_DPF": 0.9914098344237116,
+      "min_DPF": 0.9914096479142236,
       "n_throttled_servers": 1,
-      "mean_T_C": 57.05604623159115,
-      "mean_headroom_C": 32.94395376840885,
+      "mean_T_C": 56.95057782577464,
+      "mean_headroom_C": 33.04942217422536,
       "n_priority_violations": 0,
       "E_crac_by_zone_kWh": [
-        2.9221201334684044,
-        2.4456479655792074
+        2.928199348844161,
+        2.439038609533998
       ]
     },
     "compliance_flags": {
@@ -307,33 +316,33 @@
   "comparison": {
     "carbon_kg": {
       "baseline": 33.77472021879227,
-      "optimized": 29.23125139137913,
-      "diff": -4.54346882741314,
-      "pct": -13.452276726440953
+      "optimized": 29.17218386073071,
+      "diff": -4.60253635806156,
+      "pct": -13.627163536060046
     },
     "E_IT_kWh": {
       "baseline": 42.462552658854165,
-      "optimized": 41.60506078645833,
-      "diff": -0.8574918723958334,
-      "pct": -2.0194072628769097
+      "optimized": 41.56406465104167,
+      "diff": -0.8984880078124959,
+      "pct": -2.1159538264950397
     },
     "E_crac_kWh": {
       "baseline": 11.754079025820724,
-      "optimized": 5.367768099047612,
-      "diff": -6.386310926773112,
-      "pct": -54.33272068993249
+      "optimized": 5.367237958378159,
+      "diff": -6.386841067442565,
+      "pct": -54.33723095967194
     },
     "E_cp_kWh": {
       "baseline": 4.6276296018031534e-05,
-      "optimized": 4.4044235411644836e-05,
-      "diff": -2.2320606063866983e-06,
-      "pct": -4.823334619341567
+      "optimized": 4.145845215292124e-05,
+      "diff": -4.817843865110295e-06,
+      "pct": -10.411040380658436
     },
     "Q_cp_kWh": {
       "baseline": 11.013338817368235,
-      "optimized": 12.434917174552892,
-      "diff": 1.4215783571846572,
-      "pct": 12.907787372733893
+      "optimized": 12.391676876072838,
+      "diff": 1.3783380587046032,
+      "pct": 12.51516984595933
     },
     "E_fan_kWh": {
       "baseline": 0.0,
@@ -343,9 +352,9 @@
     },
     "E_total_kWh": {
       "baseline": 54.21667796097091,
-      "optimized": 46.97287292974136,
-      "diff": -7.243805031229556,
-      "pct": -13.360842647799577
+      "optimized": 46.931344067871976,
+      "diff": -7.285333893098937,
+      "pct": -13.437440594098087
     },
     "n_late": {
       "baseline": 0,
@@ -361,20 +370,20 @@
     },
     "mean_wait_RT": {
       "baseline": 0.0,
-      "optimized": 1.6991150442477876,
-      "diff": 1.6991150442477876,
+      "optimized": 1.4601769911504425,
+      "diff": 1.4601769911504425,
       "pct": null
     },
     "max_wait_RT": {
       "baseline": 0.0,
-      "optimized": 34.0,
-      "diff": 34.0,
+      "optimized": 27.0,
+      "diff": 27.0,
       "pct": null
     },
     "mean_wait_DT": {
       "baseline": 0.0,
-      "optimized": 17.78988326848249,
-      "diff": 17.78988326848249,
+      "optimized": 22.67704280155642,
+      "diff": 22.67704280155642,
       "pct": null
     },
     "max_wait_DT": {
@@ -391,32 +400,32 @@
     },
     "hottest_T_C": {
       "baseline": 66.29361569839317,
-      "optimized": 75.56813264393442,
-      "diff": 9.27451694554125,
-      "pct": 13.99006050256216
+      "optimized": 75.56814497921802,
+      "diff": 9.27452928082485,
+      "pct": 13.990079109608208
     },
     "mean_T_C": {
       "baseline": 49.75718651878391,
-      "optimized": 57.05604623159115,
-      "diff": 7.298859712807236,
-      "pct": 14.668955830233351
+      "optimized": 56.95057782577464,
+      "diff": 7.193391306990726,
+      "pct": 14.45698965369583
     },
     "min_headroom_C": {
       "baseline": 23.706384301606832,
-      "optimized": 14.431867356065581,
-      "diff": -9.27451694554125,
-      "pct": -39.12244409584054
+      "optimized": 14.431855020781981,
+      "diff": -9.27452928082485,
+      "pct": -39.12249612943387
     },
     "mean_headroom_C": {
       "baseline": 40.24281348121609,
-      "optimized": 32.94395376840885,
-      "diff": -7.298859712807236,
-      "pct": -18.13705126808314
+      "optimized": 33.04942217422536,
+      "diff": -7.193391306990726,
+      "pct": -17.87497116807786
     },
     "periods_above_dvfs": {
       "baseline": 0,
-      "optimized": 143,
-      "diff": 143,
+      "optimized": 102,
+      "diff": 102,
       "pct": null
     },
     "periods_above_cap": {
@@ -433,8 +442,8 @@
     },
     "n_reassigned": {
       "baseline": 0,
-      "optimized": 226,
-      "diff": 226,
+      "optimized": 210,
+      "diff": 210,
       "pct": null
     },
     "n_cross_zone": {
@@ -446,14 +455,14 @@
   },
   "solver": {
     "status": "time_limit",
-    "solver_status_text": "per tick: 245 of 288 optimal, 43 at the tick time limit",
-    "solve_time_s": 6148.513726879003,
-    "mip_gap": 0.008641044526069818,
-    "objective_g": 29231.25139137914,
+    "solver_status_text": "per tick: 240 of 288 optimal, 48 at the tick time limit",
+    "solve_time_s": 4900.895752074008,
+    "mip_gap": 0.00789621728265872,
+    "objective_g": 29172.183860730704,
     "best_bound_g": null,
-    "n_variables": 39410,
-    "n_binaries": 19092,
-    "n_constraints": 55607,
+    "n_variables": 42333,
+    "n_binaries": 21650,
+    "n_constraints": 63467,
     "relaxed": [],
     "has_schedule": true,
     "notes": [
@@ -476,7 +485,7 @@
       "Cold plates: 2 on 2 server(s). Each picks one of the flow settings [0.1, 0.15, 0.2, 0.25, 0.3] L/min per period (one-hot), so its resistance and the cubic pump power of Eq. (48) are lookups. T_prev - coolant is split into d_j <= d_max*b_j, so Q_cp <= n*sum G_j*d_j is linear (G_j = min(1/R_j, flow_j*c_pw)); Q_cp <= P_IT and Q_cp <= n*0.3 kW. T_prev is the previous period's temperature, and d_j >= 0 keeps the coolant at or below it.",
       "Per-tick re-planning: the model above is solved once per tick over a window from the tick to the end of the horizon, holding only the workloads that have arrived; running workloads keep their server and start and count only the work they have left; T0 is each server's temperature at the end of the previous tick (Eq. 30), and the supply temperatures of the previous ticks bound the ramps (35)-(36). Only the tick's own decisions are kept.",
       "Each tick starts from the previous tick's plan, with the workloads that arrived since placed by the baseline rule (arrival order, earliest start with room for cores and memory, least loaded server first); the solver may change any of it. A tick with no schedule at the tick time limit is solved again until the no-schedule limit.",
-      "288 ticks: 245 solved to the gap, 43 stopped at the tick time limit (slowest 300.3 s, tick 154). The objective is the sum of each tick's own carbon for its period; the gap shown is the largest of any tick."
+      "288 ticks: 240 solved to the gap, 48 stopped at the tick time limit (slowest 71.1 s, tick 160). The objective is the sum of each tick's own carbon for its period; the gap shown is the largest of any tick."
     ]
   },
   "infeasibility": null,
@@ -486,9 +495,9 @@
     },
     "optimizer_objective_equals_evaluator_carbon": {
       "passed": true,
-      "optimizer_objective_g": 29231.25139137914,
-      "evaluator_carbon_g": 29231.25139137913,
-      "relative_difference": 3.7336535049929037e-16
+      "optimizer_objective_g": 29172.183860730704,
+      "evaluator_carbon_g": 29172.183860730707,
+      "relative_difference": 1.2470711224293608e-16
     },
     "optimized_schedule_valid_under_evaluator": {
       "passed": true,

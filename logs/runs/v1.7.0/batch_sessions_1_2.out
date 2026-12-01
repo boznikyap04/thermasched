@@ -1,0 +1,62 @@
+1 of 30 runs done; 29 to run, one at a time.
+[1/29] servers6_light__base
+    done, 14 min; log logs/runs/v1.7.0/servers6_light__base.log
+[2/29] servers6_light__s1_t1_zones
+2 of 30 runs done; 28 to run, one at a time.
+[1/28] servers6_light__s1_t1_zones (resuming)
+    done, 1 min; log logs/runs/v1.7.0/servers6_light__s1_t1_zones.log
+[2/28] servers6_light__s1_t2_same_zone
+    done, 12 min; log logs/runs/v1.7.0/servers6_light__s1_t2_same_zone.log
+[3/28] servers6_light__s1_t3_one_zone
+    done, 12 min; log logs/runs/v1.7.0/servers6_light__s1_t3_one_zone.log
+[4/28] servers6_light__s2_t1_crac
+    done, 10 min; log logs/runs/v1.7.0/servers6_light__s2_t1_crac.log
+[5/28] servers6_light__s2_t2_cold_plate
+    done, 19 min; log logs/runs/v1.7.0/servers6_light__s2_t2_cold_plate.log
+[6/28] servers6_light__s3_t1_hmin_high
+    done, 13 min; log logs/runs/v1.7.0/servers6_light__s3_t1_hmin_high.log
+[7/28] servers6_light__s3_t2_hmin_med
+    done, 13 min; log logs/runs/v1.7.0/servers6_light__s3_t2_hmin_med.log
+[8/28] servers6_light__s3_t3_hmin_low
+    done, 15 min; log logs/runs/v1.7.0/servers6_light__s3_t3_hmin_low.log
+[9/28] servers6_light__s4_t1_no_moves
+    done, 11 min; log logs/runs/v1.7.0/servers6_light__s4_t1_no_moves.log
+[10/28] servers6_light__s4_t2_blind
+    done, 3 min; log logs/runs/v1.7.0/servers6_light__s4_t2_blind.log
+[11/28] servers6_light__s4_t3a_ci_flat
+    done, 19 min; log logs/runs/v1.7.0/servers6_light__s4_t3a_ci_flat.log
+[12/28] servers6_light_swing__s4_t3b_ci_swing
+    done, 14 min; log logs/runs/v1.7.0/servers6_light_swing__s4_t3b_ci_swing.log
+[13/28] servers6_light__s5_t1_no_wait
+    done, 11 min; log logs/runs/v1.7.0/servers6_light__s5_t1_no_wait.log
+[14/28] servers6_light__s5_t2_no_dpf
+    done, 13 min; log logs/runs/v1.7.0/servers6_light__s5_t2_no_dpf.log
+[15/28] servers6__s1_t1_zones
+    done, 40 min; log logs/runs/v1.7.0/servers6__s1_t1_zones.log
+[16/28] servers6__s1_t2_same_zone
+    done, 24 min; log logs/runs/v1.7.0/servers6__s1_t2_same_zone.log
+[17/28] servers6__s1_t3_one_zone
+    done, 49 min; log logs/runs/v1.7.0/servers6__s1_t3_one_zone.log
+[18/28] servers6__s2_t1_crac
+    done, 26 min; log logs/runs/v1.7.0/servers6__s2_t1_crac.log
+[19/28] servers6__s2_t2_cold_plate
+    done, 44 min; log logs/runs/v1.7.0/servers6__s2_t2_cold_plate.log
+[20/28] servers6__s3_t1_hmin_high
+    done, 53 min; log logs/runs/v1.7.0/servers6__s3_t1_hmin_high.log
+[21/28] servers6__s3_t2_hmin_med
+    done, 25 min; log logs/runs/v1.7.0/servers6__s3_t2_hmin_med.log
+[22/28] servers6__s3_t3_hmin_low
+    done, 45 min; log logs/runs/v1.7.0/servers6__s3_t3_hmin_low.log
+[23/28] servers6__s4_t1_no_moves
+    done, 12 min; log logs/runs/v1.7.0/servers6__s4_t1_no_moves.log
+[24/28] servers6__s4_t2_blind
+    done, 28 min; log logs/runs/v1.7.0/servers6__s4_t2_blind.log
+[25/28] servers6__s4_t3a_ci_flat
+    done, 59 min; log logs/runs/v1.7.0/servers6__s4_t3a_ci_flat.log
+[26/28] servers6_swing__s4_t3b_ci_swing
+    done, 43 min; log logs/runs/v1.7.0/servers6_swing__s4_t3b_ci_swing.log
+[27/28] servers6__s5_t1_no_wait
+    done, 12 min; log logs/runs/v1.7.0/servers6__s5_t1_no_wait.log
+[28/28] servers6__s5_t2_no_dpf
+    done, 19 min; log logs/runs/v1.7.0/servers6__s5_t2_no_dpf.log
+Every run is done. Next: uv run python tools/macbook_rerun.py --install

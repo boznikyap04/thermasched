@@ -26,13 +26,12 @@ FASTEST = "archive-small/fastest_first_base27_free_optimize"
 COLD_PLATES = "servers6_light/base"          # Base, light day: cold plates on, a full day
 SERVERS6_BASE = "servers6/base"
 FULL_DAY = "servers6_light/base"             # a per-tick run with a full-day schedule
-# A run stuck at a tick on the 60 s cap (6.3 Test 1 on the heavy day), and the summary of a
+# A run stuck at a tick on the 60 s cap (6.4 Test 2 on the heavy day), and the summary of a
 # 1.4.0 run with no valid schedule at its tick (6.4 Test 1 on the heavy day, cold plates off:
 # deadlines vs. server capacity), kept as a fixture since its re-run finishes the day.
-STUCK_AT_CAP = "servers6_heavy/s3_t1_hmin_high"
+STUCK_AT_CAP = "servers6_heavy/s4_t2_blind"
 STUCK_INVALID = Path(__file__).parent / "fixtures" / "stuck_no_valid_schedule.json"
-RELABELLED = "servers6/base"                 # a 1.5.0 run solved as 1.4.0
-NOT_RELABELLED = "servers10/base"            # a 1.5.0 run solved as 1.5.0
+NOT_RELABELLED = "servers10/base"            # a 1.7.0 run, solved as 1.6.0 and so labelled
 
 pytestmark = pytest.mark.skipif(not RUNS, reason="no run outputs under results/")
 
@@ -451,8 +450,8 @@ def test_chapter6_table_rows_and_columns():
     status = table.set_index(["configuration", "section", "tag"])["status"]
     assert status["6 servers · normal day", "6.3", "Test 1"] == "time_limit"
     assert status["6 servers · normal day", "6.4", "Test 1"] == "optimal"
-    # stuck at tick 119 (no schedule within the cap): a run with no optimized schedule
-    assert status["10 servers · heavy day", "6.1", "Test 1"] == "no_solution"
+    # stuck at tick 152 (no schedule within the cap): a run with no optimized schedule
+    assert status["10 servers · heavy day", "6.4", "Test 2"] == "no_solution"
     assert status["10 servers · heavy day", "6.4", "Test 1"] == "infeasible"    # stuck, tick 71
     # no run of the configuration at all: not run in this release
     assert status["2 servers · normal day", "6.1", "Test 1"] == data.NOT_IN_RELEASE
@@ -473,7 +472,7 @@ def test_chapter6_base_row_matches_summary_and_schedule():
     assert row["E_crac_kWh"] == tot["E_crac_kWh"]
     assert row["E_IT_kWh"] == tot["E_IT_kWh"] and row["E_total_kWh"] == tot["E_total_kWh"]
     assert row["E_cp_Wh"] == pytest.approx(tot["E_cp_kWh"] * 1000)
-    assert row["carbon_kg"] == pytest.approx(26.773, abs=1e-3) == tot["carbon_kg"]
+    assert row["carbon_kg"] == pytest.approx(26.757, abs=1e-3) == tot["carbon_kg"]
     assert row["T_mean_C"] == met["mean_T_C"]
     assert row["T_max_C"] == pytest.approx(75.57, abs=0.05) == met["hottest_T_C"]
     assert row["n_moved_server"] == met["n_reassigned"]
@@ -677,13 +676,13 @@ def test_per_tick_run_in_the_chapter6_table(loaded):
 
 
 def test_relabelled_run_says_so():
-    if RELABELLED not in BY_KEY:
-        pytest.skip("the servers6 runs are not under results/")
-    text = data.provenance_caption(data.load_summary(BY_KEY[RELABELLED].path))
+    # no run of 1.7.0 is relabelled; the 1.5.0 runs of 6 servers were (solved as 1.4.0)
+    relabelled = {"provenance": {"thermasched_version": "1.5.0", "relabelled_from": "1.4.0"}}
+    text = data.provenance_caption(relabelled)
     assert "ThermaSched 1.5.0" in text and "labelled 1.4.0 when solved" in text
     if NOT_RELABELLED in BY_KEY:
         text = data.provenance_caption(data.load_summary(BY_KEY[NOT_RELABELLED].path))
-        assert "ThermaSched 1.5.0" in text and "labelled" not in text
+        assert "ThermaSched 1.6.0" in text and "labelled" not in text
 
 
 # -- stuck runs and configurations not run -------------------------------------------------
@@ -695,14 +694,14 @@ def test_stuck_run_says_where_and_why():
         pytest.skip("the servers6 runs are not under results/")
     cap = data.load_summary(BY_KEY[STUCK_AT_CAP].path)
     stuck = data.stuck_info(cap)
-    assert stuck["tick"] == 122 and stuck["limits"] == [data.TICK_TIME_LIMIT]
+    assert stuck["tick"] == 138 and stuck["limits"] == [data.TICK_TIME_LIMIT]
     assert data.stuck_reason(stuck, 60.0) == "no schedule within the 60 s cap"
     ticks = data.per_tick_info(cap)
     assert data.solver_short(cap["solver"], ticks) == \
-        "Stuck at tick 122: no schedule within the 60 s cap"
+        "Stuck at tick 138: no schedule within the 60 s cap"
     text = data.stuck_sentence(cap, "10:10")
-    assert text.startswith("Stuck at tick 122 of 288 (10:10): the solver found no schedule")
-    assert "whether one exists is not known" in text and "121 ticks before it" in text
+    assert text.startswith("Stuck at tick 138 of 288 (10:10): the solver found no schedule")
+    assert "whether one exists is not known" in text and "137 ticks before it" in text
     assert "no full-day schedule" in data.solver_sentence(cap["solver"], ticks)
 
     invalid = json.loads(STUCK_INVALID.read_text())
@@ -721,16 +720,16 @@ def test_stuck_run_in_the_chapter6_table():
         pytest.skip("the servers6 runs are not under results/")
     ref = BY_KEY[STUCK_AT_CAP]
     row = data.chapter6_row(ref, data.load_summary(ref.path))
-    assert (row["status"], row["stuck_tick"], row["n_ticks"]) == ("no_solution", 122, 122)
+    assert (row["status"], row["stuck_tick"], row["n_ticks"]) == ("no_solution", 138, 138)
     assert row["stuck_reason"] == "no schedule within the 60 s cap"
     assert not set(data.CHAPTER6_METRICS) & set(row)       # no full-day figures
     table = data.chapter6_table(RUNS)
     stuck = table[data.is_stuck(table)]
     assert data.has_result(stuck).all()                     # a stuck run is a result
     heavy = stuck[stuck["configuration"] == "6 servers · heavy day"]
-    # with cold plates on, 6.3 Test 1 on the heavy day of 6 servers gets stuck at the cap; so
-    # does 6.5 Model B, whose planner takes no slowdown, when two workloads fall behind
-    assert sorted(heavy["run"].unique()) == ["s3_t1_hmin_high", "s5_t2_no_dpf"]
+    # on the MacBook re-run (1.7.0), 6.4 Test 2 on the heavy day of 6 servers gets stuck at
+    # the cap
+    assert sorted(heavy["run"].unique()) == ["s4_t2_blind"]
 
 
 def test_a_configuration_without_runs_is_not_run_in_this_release():
@@ -855,13 +854,13 @@ def test_electricity_cost_is_kwh_times_the_price_and_water_pumped_is_the_cold_pl
         assert used.at[v, "water_pumped_L"] == pytest.approx(flow.sum() * 5)
         assert used.at[v, "water_used_L"] == 0
         assert used.at[v, "water_cost_php"] == data.NO_PRICE
-    # 6 servers, normal day (1.5.0): docs/PRD_CH6_COST_ZONES_SCALE.md §3
+    # 6 servers, normal day (1.7.0, the MacBook re-run)
     assert round(used.at["baseline", "cost_E_total_php"], 2) == 763.04
-    assert round(used.at["optimized", "cost_E_total_php"], 2) == 657.95
+    assert round(used.at["optimized", "cost_E_total_php"], 2) == 657.76
     assert round(used.at["baseline", "water_pumped_L"]) == 864
     assert round(used.at["optimized", "water_pumped_L"]) == 846
     row = data.chapter6_row(ref, summary)
-    assert row["cost_php"] == pytest.approx(657.95, abs=0.005)
+    assert row["cost_php"] == pytest.approx(657.76, abs=0.005)
     assert (round(row["water_pumped_L"]), row["water_used_L"], row["water_cost_php"]) == \
         (846, 0, data.NO_PRICE)
 
