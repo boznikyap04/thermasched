@@ -3,8 +3,9 @@
     uv run streamlit run dashboard/app.py
 
 Reads the run outputs under results/<configuration>/<run>/ and shows the five Chapter 6
-scenarios (6.1 to 6.5) for 10, 6 and 2 servers, the charts and key results of each test
-against its Base, and every output CSV as it is. Read-only.
+scenarios (6.1 to 6.5) for 10, 6 and 2 servers, model size against solve time (6.7), the
+charts and key results of each test against its Base, and every output CSV as it is.
+Read-only.
 """
 
 from __future__ import annotations
@@ -44,7 +45,7 @@ def _drop_stale_modules() -> None:
 
 _drop_stale_modules()
 
-from dashboard.views import chapter6, detail, files, section  # noqa: E402
+from dashboard.views import chapter6, detail, files, scale, section  # noqa: E402
 from scheduler import experiments as ex  # noqa: E402
 from scheduler.version import VERSION  # noqa: E402
 
@@ -64,6 +65,9 @@ def main() -> None:
             *(st.Page(section.page(s.key), title=f"{s.key} {section.SHORT_TITLES[s.key]}",
                       icon=section.ICONS[s.key], url_path=f"section-{s.key.replace('.', '-')}")
               for s in ex.SECTIONS),
+            # 6.6 (electricity cost against carbon) is on hold; 6.7 reads the runs above
+            st.Page(scale.render, title=f"6.7 {scale.SHORT_TITLE}", icon=scale.ICON,
+                    url_path="section-6-7"),
         ],
         "Test charts": [
             st.Page(detail.render, title="Charts and key results", icon=":material/monitoring:",

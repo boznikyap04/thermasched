@@ -229,7 +229,7 @@ unattended, on Colab or a laptop.
   differ from their defaults (the fields of `RunSettings`, as in `solver.ipynb`). It comes set
   to the thesis set: every test of 6.1 to 6.5 (the switches of
   [section 5 of the solver guide](../scheduler/README.md#5-thesis-scenarios-ch-6)) on
-  `servers6_light`, `servers6` and `servers6_heavy`, labelled as on the site: 42 runs, each
+  `servers6_light`, `servers6` and `servers6_heavy`, labelled as on the site: 45 runs, each
   re-planned every period by default (up to about five hours each at 60 s per tick). 6.5's
   Models A and B plan without the thermal slowdown and always run per tick; Model C, the full
   model, is the 6.1 Base run, not a separate entry.

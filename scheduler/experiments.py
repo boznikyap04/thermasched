@@ -28,6 +28,19 @@ COLD_PLATE_TIER = "fast"        # servers of this tier carry a cold plate (CT_s 
 Switches = tuple[tuple[str, object], ...]
 SWING: Switches = (("ci_amplitude", 0.5),)
 
+# Electricity price, ₱ per kWh, constant all day: the thesis group's guide of 2026-11-23
+# (docs/references/thesisb_11-23.pdf), Meralco, November 2026, General Service A, the
+# over-400-kWh row, per-kWh charges and credits only; no VAT, no fixed monthly charges. A run's
+# electricity cost is its kWh times this price (docs/PRD_CH6_COST_ZONES_SCALE.md §3.1).
+ELECTRICITY_PRICE_PHP_PER_KWH = 15.2489
+ELECTRICITY_PRICE_TEXT = ("₱15.2489/kWh, constant all day (Meralco, November 2026, General "
+                          "Service A, over-400-kWh row; per-kWh charges and credits only, no "
+                          "VAT, no fixed monthly charges)")
+# Water price, ₱ per litre used up: none yet (decision W2 is open; the group supplies a tariff
+# and its source). The cold-plate loop is closed, so the water a run uses up is 0 L
+# (decision W1, docs/adr/0002-macbook-rerun-water-and-model-size.md).
+WATER_PRICE_PHP_PER_L: float | None = None
+
 
 @dataclass(frozen=True)
 class Level:
@@ -125,6 +138,8 @@ def configuration(fleet_key: str, level: str = NORMAL) -> Configuration:
 
 # A switch whose value comes from the configuration (6.1 Test 1's zone map).
 REGROUP = "<regroup zone map>"
+# 6.1 Test 3's zone map: every server of the configuration in zone 1.
+ONE_ZONE = "<one zone>"
 
 
 @dataclass(frozen=True)
@@ -142,6 +157,7 @@ TESTS: tuple[Test, ...] = (
          (("zone_map", REGROUP),), needs="regroup"),
     Test("s1_t2_same_zone", "Moves only within the original zone",
          (("reassignment", "same_zone"),)),
+    Test("s1_t3_one_zone", "All servers in one cooling zone", (("zone_map", ONE_ZONE),)),
     # Cold plates are on in every run (RunSettings default), so 6.2's reference is the Base.
     Test("s2_t1_crac", "CRAC changed, cold plates fixed",
          (("cp_mode", "fixed"),), needs="cold_plates"),
@@ -194,10 +210,14 @@ SECTIONS: tuple[Section, ...] = (
             "Determine whether grouping servers into cooling zones affects where workloads "
             "are assigned or reassigned, and whether restricting reassignment to the same "
             "zone affects performance.",
-            (("Base", "base"), ("Test 1", "s1_t1_zones"), ("Test 2", "s1_t2_same_zone")),
+            (("Base", "base"), ("Test 1", "s1_t1_zones"), ("Test 2", "s1_t2_same_zone"),
+             ("Test 3", "s1_t3_one_zone")),
             "Same servers, workloads, cooling settings and carbon intensity in every run. "
             "Test 1 changes only the zone of each server; Test 2 lets a waiting workload "
-            "move only within its original zone, and workloads already running stay put."),
+            "move only within its original zone, and workloads already running stay put. "
+            "Test 3 puts every server in one zone, so one CRAC supply temperature per period "
+            "serves them all; each zone's CRAC is capped at 116 kW, which no fleet comes near "
+            "(about 3 kW of IT on 6 servers, 5 kW on 10)."),
     Section("6.2", "Effect of cooling configuration on server temperature",
             "Which cooling system has a greater impact on reducing server temperature?",
             "Determine which cooling system has a greater effect on reducing server "
@@ -273,8 +293,9 @@ def applicable(test: Test, config: Configuration) -> bool:
 
 
 def switches_for(test: Test, config: Configuration) -> dict:
-    """The test's switches for this configuration (the regroup zone map filled in)."""
-    return {k: (config.regroup_zone_map if v == REGROUP else v) for k, v in test.switches}
+    """The test's switches for this configuration (the regroup and one-zone maps filled in)."""
+    fill = {REGROUP: config.regroup_zone_map, ONE_ZONE: (1,) * config.n_servers}
+    return {k: (fill[v] if isinstance(v, str) and v in fill else v) for k, v in test.switches}
 
 
 # ---------------------------------------------------------------------------

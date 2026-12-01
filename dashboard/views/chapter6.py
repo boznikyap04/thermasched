@@ -11,15 +11,20 @@ from scheduler import experiments as ex
 
 # Display format per column; the CSV keeps full precision. "percent" shows a fraction as %.
 FORMATS = {
-    "wait_mean_min": "%.1f", "wait_max_min": "%.0f", "exec_mean_min": "%.1f",
+    "wait_mean_min": "%.1f", "wait_max_min": "%.0f", "wait_ts_mean_min": "%.1f",
+    "wait_dt_mean_min": "%.1f", "exec_mean_min": "%.1f",
     "turnaround_mean_min": "%.1f", "turnaround_max_min": "%.0f", "util_mean_pct": "%.2f",
     "E_crac_zone1_kWh": "%.3f", "E_crac_zone2_kWh": "%.3f", "E_crac_kWh": "%.3f",
     "E_IT_kWh": "%.3f", "E_cp_Wh": "%.3f", "E_cooling_kWh": "%.3f", "E_total_kWh": "%.3f",
-    "carbon_kg": "%.3f", "T_mean_C": "%.1f", "T_max_C": "%.1f", "H_mean_C": "%.1f",
+    "carbon_kg": "%.3f", "cost_php": "%.2f", "water_pumped_L": "%.1f", "water_used_L": "%.0f",
+    "T_mean_C": "%.1f", "T_max_C": "%.1f", "H_mean_C": "%.1f",
     "n_periods_above_dvfs": "%d", "n_periods_above_cap": "%d",
     "n_moved_server": "%d", "n_moved_zone": "%d", "n_late": "%d", "pct_late": "%.2f",
     "n_throttled_servers": "%d", "DPF_min": "%.3f", "n_unplaced": "%d",
-    "mip_gap": "percent", "solve_time_s": "%.0f", "time_limit_s": "%d",
+    "mip_gap": "percent", "solve_time_s": "%.0f", "total_wall_s": "%.0f",
+    "mean_tick_solve_s": "%.1f", "slowest_tick_solve_s": "%.1f", "n_variables": "%d",
+    "n_binaries": "%d", "n_constraints": "%d", "n_workloads": "%d", "n_zones": "%d",
+    "time_limit_s": "%d",
     "n_ticks": "%d", "n_ticks_at_cap": "%d", "tick_time_limit_s": "%d", "stuck_tick": "%d",
 }
 PINNED = ("configuration", "section", "tag", "label")
@@ -37,7 +42,8 @@ NOTES = (
     "the end of the last period; all three leave out unplaced workloads. Average headroom, "
     "utilization and lowest DPF are over every server and period. A server period is one "
     "server in one 5-minute period. The temperatures are the model's predicted server "
-    "temperatures (T_pred).")
+    "temperatures (T_pred). " + data.COST_NOTE + " Run time is the wall clock of every tick; "
+    "runs made before release 1.6.0 do not record their machine.")
 
 
 def fmt_value(key: str, v) -> str:

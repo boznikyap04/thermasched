@@ -14,6 +14,46 @@ run.
   section 4 shows which scenarios differ from before), then solve again. The site warns when
   a run was solved on a different scenario build than the one it holds.
 
+## 1.6.0 (2026-11-25)
+
+**Re-run:** nothing for the runs already made. Every existing run shows the new figures at
+once, computed from the files it stores. Runs made from now on also record their machine,
+wall clock and model size per tick. 6.1 Test 3 is a new test: it has no run until the
+MacBook re-run of 1.7.0 (`docs/adr/0002-macbook-rerun-water-and-model-size.md`).
+
+- **Electricity and water on the site, for every run, baseline and optimized.** Electricity
+  cost is the kWh used times ₱15.2489/kWh, constant all day (Meralco, November 2026, General
+  Service A, over-400-kWh row; per-kWh charges and credits only, no VAT, no fixed monthly
+  charges): for servers, CRAC, cold-plate pumps and the total. Water: the litres pumped round
+  the cold-plate loop (flow × 5 min over plates and periods), shown unpriced, and the water
+  used up, 0 L, since the loop is closed. The water cost reads *no price set* until the group
+  gives a water price. On *Charts and key results*: tiles for electricity cost, water pumped,
+  water used up and water cost, and a table of kWh and ₱ per part for the baseline and the
+  optimized schedule. The Chapter 6 table, its CSV and every section's table gain the same
+  columns. Example, 6 servers, normal day: the baseline costs ₱763.04 and the Base ₱657.95,
+  with 864 L and 846 L pumped.
+- **Runtime figures on every run.** The solver records each run's wall clock
+  (`per_tick.total_wall_s`), its average solve per tick (`per_tick.mean_tick_solve_s`), the
+  variables of each tick (`ticks.csv` `n_variables`) and the machine (`provenance.machine`:
+  OS, CPU model, cores, memory, Python). The site shows the run time, average and longest
+  tick, the model size of tick 1 and of the largest tick, and the machine; older runs have
+  their figures computed from `ticks.csv` and show the machine as *not recorded*.
+- **6.1 Test 3: all servers in one cooling zone** (`s1_t3_one_zone`, `zone_map` of 1s),
+  in the experiment list, the batch notebook's `RUNS` and the run list (45 runs per fleet).
+  Each zone's CRAC keeps its 116 kW cap, which no fleet comes near. The 6.1 page draws the
+  CRAC electricity over the day of Test 3 against the Base's two zones together, and its
+  table adds average waiting time by workload type.
+- **6.7, model size:** a new page with solve time against the number of workloads (jobs),
+  servers and cooling zones, the average and longest tick, and the solve time of every test,
+  each run marked by how it ended. It reads the runs on the site and needs none of its own;
+  until the re-run, their runtimes come from two kinds of machine, and the page lists them.
+- **6.6 is on hold:** no cost objective and no 6.6 page.
+- **The MacBook re-run, prepared:** `logs/runs/v1.7.0/runlist.txt` lists 84 runs (the 78 of
+  1.5.x and 6.1 Test 3 on both fleets), the timing run first (6 servers, normal day, Base),
+  then 6 servers, then 10. `tools/macbook_rerun.py` runs them one at a time with the
+  project's Python under `caffeinate -is`, resumes where it stopped, and files the finished
+  runs under `results/` with `--install`. Nothing is run yet.
+
 ## 1.5.3 (2026-11-11)
 
 **Re-run:** nothing. Only the site, the notebooks' text and the documentation changed; every

@@ -140,8 +140,22 @@ def test_carbon_intensity_is_one_switch():
 
 def test_a_not_applicable_test_never_matches():
     # Two mid servers have no cold plate, so 6.2's switches are no test there.
-    assert _ids({"zone_map": [1, 1]}, "servers2") == ["s1_t1_zones"]
     assert _ids({"cp_mode": "fixed"}, "servers2") == []
+
+
+def test_the_one_zone_test_matches_its_runs():
+    """6.1 Test 3 puts every server of the configuration in zone 1, filled in like Test 1's
+    regrouping; a run with that zone map is recognized as Test 3, any other map is not."""
+    test = ex.TEST_BY_ID["s1_t3_one_zone"]
+    assert ("Test 3", "s1_t3_one_zone") in ex.SECTION_BY_KEY["6.1"].tests
+    assert ex.switches_for(test, ex.FLEETS["servers6"]) == {"zone_map": (1,) * 6}
+    assert ex.switches_for(test, ex.configuration("servers10", "heavy")) == {"zone_map": (1,) * 10}
+    assert _ids({"zone_map": [1] * 6}, "servers6_heavy") == ["s1_t3_one_zone"]
+    assert _ids({"zone_map": [1] * 10, "per_tick": True}, "thesis10") == ["s1_t3_one_zone"]
+    assert _ids({"zone_map": [1] * 6}, "servers10") == []          # not every server
+    assert _ids({"zone_map": [1] * 6, "reassignment": "none"}, "servers6") == []
+    # On 2 servers, regrouping by tier already puts both in one zone: one run is both tests.
+    assert _ids({"zone_map": [1, 1]}, "servers2") == ["s1_t1_zones", "s1_t3_one_zone"]
 
 
 @pytest.mark.parametrize("test", ex.TESTS, ids=lambda t: t.id)

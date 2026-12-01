@@ -67,7 +67,9 @@ def test_overview():
             for fleet in ("servers10", "servers6"):
                 cell = grid.loc[row, f"{fleet.removeprefix('servers')} · heavy"]
                 assert (cell == "·") == (not _has_run(f"{fleet}_heavy", tid)), (row, fleet)
-                assert section.key == "6.5" or cell != "·", (row, fleet)
+                # 6.5 on 10 servers and 6.1 Test 3 wait for the 1.7.0 re-run
+                assert section.key == "6.5" or tid == "s1_t3_one_zone" or cell != "·", \
+                    (row, fleet)
     # stuck runs say at which tick, and why, in the grid and in a note
     assert grid.loc["6.3 · Test 1 · High safety margin, 19 °C", "6 · heavy"] == \
         "⛔ stuck at tick 122, no schedule in cap"
@@ -318,6 +320,16 @@ def test_a_configuration_not_run_in_this_release(key):
     at = _charts("servers2", key, "Base", level="heavy")
     _ok(at)
     assert "not run in this release" in at.info[0].value
+
+
+def test_model_size_page_reads_every_run_on_the_site():
+    """6.7 needs no runs of its own: it reads the runs on the site, each once, and names the
+    machines they were solved on."""
+    at = _page("from dashboard.views import scale\nscale.render()").run()
+    _ok(at)
+    n = len(data.model_size_frame(data.chapter6_table(data.discover_runs())))
+    assert any(f"**{n} runs.** Machines: " in c.value for c in at.caption)
+    assert len(at.dataframe[0].value) == n
 
 
 # -- 6.5: the ablation ------------------------------------------------------------------------

@@ -18,3 +18,6 @@ exports/
 # Thesis source documents: the group's unpublished manuscript and working papers. Kept
 # locally only, never committed (a public copy could match their thesis in Turnitin).
 docs/references/*.pdf
+
+# Runs of the MacBook re-run (tools/macbook_rerun.py), filed under results/ by its --install
+_mac/

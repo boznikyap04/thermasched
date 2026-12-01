@@ -565,11 +565,13 @@ def test_config_runs():
     assert sorted(every) == sorted(r.key for r in RUNS)            # each run once
     from scheduler import experiments as ex
     # the run of each test that has one, in test order; a test without a run (6.5 on 10
-    # servers) is left out, and every test of 6.1 to 6.4 has its run
+    # servers, 6.1 Test 3 until the 1.7.0 re-run) is left out, and every other test of 6.1
+    # to 6.4 has its run
     cat = data.catalogue(RUNS)
     ran = [t.id for t in ex.TESTS if cat[("servers10", t.id)][0] is not None]
     assert [r.name for r in groups["servers10"]] == ran
-    assert set(ran) >= {tid for s in ex.SECTIONS if s.key != "6.5" for _, tid in s.tests}
+    assert set(ran) >= {tid for s in ex.SECTIONS if s.key != "6.5" for _, tid in s.tests
+                        if tid != "s1_t3_one_zone"}
     mixed = data.config_runs(RUNS + [r for r in ARCHIVED if r.scenario == "archive-small"])
     assert data.OTHER in mixed
 
@@ -751,7 +753,9 @@ def test_every_section_has_its_measures_and_per_server_figure():
     from scheduler import experiments as ex
     for section in ex.SECTIONS:
         measures = data.SECTION_MEASURES[section.key]
-        assert set(measures) <= set(data.CHAPTER6_METRICS), section.key
+        # the water cost is the one measure that can read as text: "no price set"
+        assert set(measures) - {"water_cost_php"} <= set(data.CHAPTER6_METRICS), section.key
+        assert set(data.COST_WATER) <= set(measures), section.key
         assert data.SECTION_SERVER_STATS[section.key] in data.SERVER_STATS, section.key
     # 6.5 answers: carbon; electricity, total and by component; completion, waiting and
     # execution time; late workloads; temperature, time above 75 degC and the cap, and DPF
@@ -830,3 +834,39 @@ def test_stuck_after_the_last_tick(tmp_path):
     text = data.stuck_sentence(midday)
     assert "no valid schedule exists for it: running workload" in text
     assert "The 4 ticks before it were solved" in text
+
+
+# -- Electricity and water ----------------------------------------------------------------
+
+@needs_site_runs
+def test_electricity_cost_is_kwh_times_the_price_and_water_pumped_is_the_cold_plate_flow():
+    """A run's electricity cost is its kWh × ₱15.2489, per part and in all; its water pumped
+    is the sum over plates and periods of the cold-plate flow × 5 min, and it uses no water up.
+    Read back as the site shows them: the run's table and the Chapter 6 table."""
+    ref = BY_KEY[BASE]
+    summary = data.load_summary(ref.path)
+    used = data.electricity_water(summary, ref.path)
+    assert list(used.index) == ["baseline", "optimized"]
+    for v in used.index:
+        for part in data.ELECTRICITY_PARTS:
+            cost = used.at[v, "cost_" + part.removesuffix("_kWh") + "_php"]
+            assert cost == pytest.approx(summary[v]["totals"][part] * 15.2489)
+        flow = pd.read_csv(ref.path / v / "server_period.csv")["cp_flow_Lmin"].fillna(0.0)
+        assert used.at[v, "water_pumped_L"] == pytest.approx(flow.sum() * 5)
+        assert used.at[v, "water_used_L"] == 0
+        assert used.at[v, "water_cost_php"] == data.NO_PRICE
+    # 6 servers, normal day (1.5.0): docs/PRD_CH6_COST_ZONES_SCALE.md §3
+    assert round(used.at["baseline", "cost_E_total_php"], 2) == 763.04
+    assert round(used.at["optimized", "cost_E_total_php"], 2) == 657.95
+    assert round(used.at["baseline", "water_pumped_L"]) == 864
+    assert round(used.at["optimized", "water_pumped_L"]) == 846
+    row = data.chapter6_row(ref, summary)
+    assert row["cost_php"] == pytest.approx(657.95, abs=0.005)
+    assert (round(row["water_pumped_L"]), row["water_used_L"], row["water_cost_php"]) == \
+        (846, 0, data.NO_PRICE)
+
+
+def test_a_run_without_cold_plates_pumps_no_water():
+    sp = pd.DataFrame({"s": [1, 1, 2], "cp_flow_Lmin": [np.nan] * 3})
+    assert data.water_pumped_L(sp, [0, 0], 300.0) == 0.0
+    assert data.water_pumped_L(pd.DataFrame(), None, 300.0) == 0.0

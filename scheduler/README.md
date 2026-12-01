@@ -214,7 +214,7 @@ level (`--scenario servers6_light`, `servers6`, `servers6_heavy`, and the same f
 
 | Scenario | Command switches |
 |---|---|
-| S1 base / T1 / T2 | default / `--zone-map 1,1,2,2,2,2` on 6 servers, `--zone-map 1,1,1,2,2,2,2,2,2,2` on 10 (the 2.1 GHz R840 tier in zone 1, the 2.4 GHz R840s and the 2.6 GHz C6320s in zone 2) / `--reassignment same_zone` |
+| S1 base / T1 / T2 / T3 | default / `--zone-map 1,1,2,2,2,2` on 6 servers, `--zone-map 1,1,1,2,2,2,2,2,2,2` on 10 (the 2.1 GHz R840 tier in zone 1, the 2.4 GHz R840s and the 2.6 GHz C6320s in zone 2) / `--reassignment same_zone` / `--zone-map 1,1,1,1,1,1` on 6 servers, ten 1s on 10 (every server in one zone) |
 | S2 base / T1 / T2 | default, the shared base (both optimized) / `--cp-mode fixed` (CRAC optimized) / `--supply-temp-mode fixed` (cold plates optimized). Cold plates are on in every run; airflow is not modelled |
 | S3 | `--h-min <value>` |
 | S4 base / T1 / T2 / T3 | default / `--reassignment none` / `--thermal-blind` / `--ci-flat` or `--carbon-file <csv>` |

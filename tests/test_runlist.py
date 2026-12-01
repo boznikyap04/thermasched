@@ -1,4 +1,4 @@
-"""tools/runlist.py: the 42 per-tick runs of the six- and the ten-server fleet (docs/PLAN.md §3)."""
+"""tools/runlist.py: the 45 per-tick runs of the six- and the ten-server fleet (docs/PLAN.md §3)."""
 
 from __future__ import annotations
 
@@ -25,14 +25,15 @@ def _per_tick_supported() -> bool:
     return True
 
 
-FIRST_BATCH = {"base", "s1_t1_zones", "s1_t2_same_zone", "s2_t1_crac", "s2_t2_cold_plate"}
+FIRST_BATCH = {"base", "s1_t1_zones", "s1_t2_same_zone", "s1_t3_one_zone", "s2_t1_crac",
+               "s2_t2_cold_plate"}
 DAYS = {"servers6_light", "servers6", "servers6_heavy"}
 
 
-def test_forty_two_runs_with_unique_ids():
-    assert len(RUNS) == 42
-    assert len({r["id"] for r in RUNS}) == 42
-    assert len({(r["scenario"], r["run_name"]) for r in RUNS}) == 42
+def test_forty_five_runs_with_unique_ids():
+    assert len(RUNS) == 45
+    assert len({r["id"] for r in RUNS}) == 45
+    assert len({(r["scenario"], r["run_name"]) for r in RUNS}) == 45
     assert {r["configuration"] for r in RUNS} == DAYS
     assert {r["run_name"] for r in RUNS} == FIRST_BATCH | {
         "s3_t1_hmin_high", "s3_t2_hmin_med", "s3_t3_hmin_low", "s4_t1_no_moves", "s4_t2_blind",
@@ -40,8 +41,8 @@ def test_forty_two_runs_with_unique_ids():
     assert runlist.TIMING_RUN in {r["id"] for r in RUNS}
 
 
-def test_ten_server_fleet_has_the_same_forty_two_tests():
-    assert len(RUNS10) == 42 and len({r["id"] for r in RUNS10}) == 42
+def test_ten_server_fleet_has_the_same_forty_five_tests():
+    assert len(RUNS10) == 45 and len({r["id"] for r in RUNS10}) == 45
     assert {r["configuration"] for r in RUNS10} == {"servers10_light", "servers10",
                                                      "servers10_heavy"}
     assert [(r["run_name"], r["level"]) for r in RUNS10] == \
@@ -56,8 +57,8 @@ def test_ten_server_fleet_has_the_same_forty_two_tests():
 
 def test_first_batch_is_sections_6_1_and_6_2():
     first = runlist.runs(sections=("6.1", "6.2"))
-    assert len(first) == 15 and {r["run_name"] for r in first} == FIRST_BATCH
-    assert [r["id"] for r in first] == [r["id"] for r in RUNS[:15]]
+    assert len(first) == 18 and {r["run_name"] for r in first} == FIRST_BATCH
+    assert [r["id"] for r in first] == [r["id"] for r in RUNS[:18]]
 
 
 def test_carbon_tests_run_flat_or_on_the_swing_twin():
@@ -115,7 +116,7 @@ def test_matrix_and_selection(capsys):
     timing = json.loads(capsys.readouterr().out)["include"]
     assert [e["id"] for e in timing] == ["servers10_heavy__base"]
     assert runlist.main(["--format", "matrix", "--fleet", "servers10"]) == 0
-    assert len(json.loads(capsys.readouterr().out)["include"]) == 42
+    assert len(json.loads(capsys.readouterr().out)["include"]) == 45
     with pytest.raises(SystemExit):
         runlist.main(["--only", "servers6__nope"])
 

@@ -19,7 +19,7 @@ PAGE = "detail"
 TOPICS = ("Servers", "Cooling", "Energy and carbon", "Workloads")
 # Three a row leave room for the value, its change and the Base's value.
 TILES_PER_ROW = 3
-DIGITS = {"kg CO₂": 2, "kWh": 2, "Wh": 3, "°C": 1, "": 0}
+DIGITS = {"kg CO₂": 2, "kWh": 2, "Wh": 3, "°C": 1, "₱": 2, "L": 1, "": 0}
 DELTA_COLOR = {"lower": "inverse", "higher": "normal", "neutral": "off"}
 STATUS_COLOR = {"optimal": "green", "time_limit": "orange", "infeasible": "red",
                 "no_solution": "red"}
@@ -148,6 +148,7 @@ def _per_tick(run: data.Run, sol: dict, ticks: dict) -> None:
               help=f"Requested for every tick: {run.settings.get('mip_rel_gap', 0) * 100:g}%")
     c3.metric("Ticks at the cap", f"{cap} of {n}" + (" solved" if stuck else ""),
               help=f"Each tick's solve stops after {limit:g} s with the best plan found so far.")
+    _runtime(run)
     frame = data.load_ticks(run.ref.path)
     if frame is not None:
         state.chart(charts.tick_solve_times(frame, run.clock, state.pal(), limit), key="ticks")
@@ -158,6 +159,30 @@ def _per_tick(run: data.Run, sol: dict, ticks: dict) -> None:
                    + (" Every tick had a schedule, so no bar marks the stop: the run stopped "
                       "after the last one, with work left." if after
                       else " The last bar is the stuck tick." if stuck else ""))
+
+
+def _size_text(size: dict | None) -> str:
+    if not size:
+        return "–"
+    v = size.get("n_variables")
+    return (f"{state.fmt_num(v, 0)} variables" if v is not None else "variables not recorded") \
+        + (f" ({state.fmt_num(size.get('n_binaries'), 0)} binary) · "
+           f"{state.fmt_num(size.get('n_constraints'), 0)} constraints")
+
+
+def _runtime(run: data.Run) -> None:
+    """Run time, average and longest tick, model size and machine of a per-tick run."""
+    rt = data.runtime_info(run.summary, run.ref.path)
+    wall = rt["total_wall_s"]
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Run time, wall clock", "–" if wall is None else f"{wall / 60:,.0f} min",
+              help="Every tick's wall clock, solve and bookkeeping, summed over resumes.")
+    c2.metric("Average solve per tick", state.fmt_num(rt["mean_tick_solve_s"], 1, "s"))
+    c3.metric("Longest solve per tick", state.fmt_num(rt["slowest_tick_solve_s"], 1, "s"),
+              help=None if rt["slowest_tick"] is None else f"Tick {rt['slowest_tick']}.")
+    st.caption(f"Model size: tick 1 (the day ahead, before any workload arrives) "
+               f"{_size_text(rt['first'])}; largest tick {_size_text(rt['largest'])}. "
+               f"Machine: {rt['machine']}.")
 
 
 def _solver(run: data.Run) -> None:
@@ -224,13 +249,52 @@ def _tile(row: pd.Series, run: data.Run, with_base: bool) -> None:
               delta_description=f"Base {state.fmt_num(row['base'], digits)}")
 
 
-def _kpis(run: data.Run, base: data.Run | None) -> None:
-    kpis = data.kpi_frame(run.summary, base.summary if base is not None else None)
+def _tiles(kpis: pd.DataFrame, run: data.Run, with_base: bool) -> None:
     for start in range(0, len(kpis), TILES_PER_ROW):
         cols = st.columns(TILES_PER_ROW)
         for col, (_, row) in zip(cols, kpis.iloc[start:start + TILES_PER_ROW].iterrows()):
             with col:
-                _tile(row, run, base is not None)
+                _tile(row, run, with_base)
+
+
+def _kpis(run: data.Run, base: data.Run | None) -> None:
+    _tiles(data.kpi_frame(run.summary, base.summary if base is not None else None), run,
+           base is not None)
+
+
+def _cost_water(run: data.Run, base: data.Run | None) -> None:
+    """Electricity cost and water as tiles (against the Base), then kWh and ₱ of each part for
+    the baseline and the optimized schedule."""
+    used = data.electricity_water(run.summary, run.ref.path)
+    base_used = data.electricity_water(base.summary, base.ref.path) if base is not None else None
+    st.markdown("**Electricity and water**")
+    kpis = data.cost_kpi_frame(used, base_used)
+    _tiles(kpis.iloc[:2], run, base is not None)
+    cols = st.columns(TILES_PER_ROW)
+    with cols[0]:
+        _tile(kpis.iloc[2], run, base is not None)
+    with cols[1]:
+        cost = used.loc["optimized", "water_cost_php"] if "optimized" in used.index else None
+        st.metric("Water cost (₱)", cost if isinstance(cost, str) else state.fmt_num(cost, 2),
+                  border=True, help="The water used up times the water price. No water price "
+                                    "is set yet, and the closed loop uses no water up.")
+    rows = []
+    for key, label in data.ELECTRICITY_PARTS.items():
+        row = {"Electricity": label}
+        for v in used.index:
+            cost_key = "cost_" + key.removesuffix("_kWh") + "_php"
+            row[f"{data.VARIANT_LABELS[v]} (kWh)"] = used.at[v, key]
+            row[f"{data.VARIANT_LABELS[v]} (₱)"] = used.at[v, cost_key]
+        rows.append(row)
+    table = pd.DataFrame(rows)
+    st.dataframe(table, hide_index=True, column_config={
+        c: st.column_config.NumberColumn(c, format="%.3f" if "kWh" in c else "₱%.2f")
+        for c in table.columns if c != "Electricity"})
+    water = " · ".join(f"{data.VARIANT_LABELS[v]}: {used.at[v, 'water_pumped_L']:,.1f} L pumped, "
+                       f"{used.at[v, 'water_used_L']:g} L used up" for v in used.index)
+    st.caption(f"Baseline: the least-loaded schedule; optimized: this test. Water, {water}. "
+               "The pumps use a fraction of a watt-hour a day, so their cost rounds to ₱0.00. "
+               + data.COST_NOTE)
 
 
 def _checks(run: data.Run) -> None:
@@ -466,6 +530,7 @@ def render() -> None:
     st.markdown("**Key results**" + (" · this test, and its change against the Base"
                                      if base is not None else ""))
     _kpis(run, base)
+    _cost_water(run, base)
     _solver(run)
     _checks(run)
 

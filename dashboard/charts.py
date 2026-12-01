@@ -315,6 +315,21 @@ def zone_lines(run: Run, pal: Palette, column: str, variants: list[str]) -> go.F
     return fig
 
 
+def crac_over_day(series: dict[str, pd.DataFrame], pal: Palette) -> go.Figure:
+    """CRAC electricity per period over the day, one line per run (frames of
+    data.crac_over_day): the first solid, the one it is compared with (the Base) dashed."""
+    names = list(series)
+    fig = go.Figure()
+    for name, d in series.items():
+        fig.add_scatter(x=d["time"], y=d["E_crac_kWh"], mode="lines", name=name,
+                        line={**_variant_line(pal, names, name), "shape": "hv"},
+                        hovertemplate=f"{name}: %{{y:.4f}} kWh<extra></extra>")
+    style(fig, pal, height=340)
+    fig.update_yaxes(title_text="CRAC electricity per period (kWh)", rangemode="tozero")
+    fig.update_xaxes(title_text=TIME_TITLE)
+    return fig
+
+
 def cold_plate_servers(run: Run) -> list[int]:
     """Servers with cold-plate settings in any variant, in display order."""
     sp = run.server_period
@@ -448,6 +463,42 @@ def grouped_bars(categories: list[str], series: dict[str, list], pal: Palette, *
     style(fig, pal, height=height, time_axis=False, hovermode="closest",
           legend=len(series) > 1)
     fig.update_layout(barmode="stack" if stacked else "group", bargap=0.3, bargroupgap=0.08)
+    fig.update_yaxes(title_text=y_title, rangemode="tozero")
+    return fig
+
+
+# Markers of how a run ended (data.OUTCOMES), on the 6.7 charts.
+OUTCOME_SYMBOLS = {"gap": "circle", "cap": "diamond", "stuck": "x"}
+
+
+def outcome_points(df: pd.DataFrame, x: str, y: str, group: str, pal: Palette, *,
+                   x_title: str, y_title: str, lines: bool = False, dash: str | None = None,
+                   height: int = 340) -> go.Figure:
+    """One series per ``group`` value (colour), each point marked by how its run ended
+    (``outcome``: circle, diamond, cross), with the run's ``test`` and ``configuration`` in
+    the hover. ``lines`` joins each series' points in x order; ``dash`` names a column whose
+    values ("solid"/"dash") set each series' dash."""
+    from dashboard.data import OUTCOMES
+    fig = go.Figure()
+    for k, (name, d) in enumerate(df.groupby(group, sort=False)):
+        d = d.sort_values(x) if lines else d
+        line = dict(color=pal.nth(k), width=1.6,
+                    dash=d[dash].iloc[0] if dash else "solid")
+        fig.add_scatter(
+            x=d[x], y=d[y], name=str(name), mode="lines+markers" if lines else "markers",
+            line=line, marker=dict(color=pal.nth(k), size=10,
+                                   symbol=[OUTCOME_SYMBOLS[o] for o in d["outcome"]],
+                                   line=dict(width=1, color=pal.surface)),
+            customdata=np.stack([d["configuration"], d["test"],
+                                 d["outcome"].map(OUTCOMES)], axis=-1),
+            hovertemplate="%{customdata[0]} · %{customdata[1]}: %{y:,.1f}<br>"
+                          "%{customdata[2]}<extra></extra>")
+    for key in dict.fromkeys(df["outcome"]):      # the marker key, in neutral ink
+        fig.add_scatter(x=[None], y=[None], mode="markers", name=OUTCOMES[key],
+                        marker=dict(color=pal.ink2, size=9, symbol=OUTCOME_SYMBOLS[key]),
+                        hoverinfo="skip")
+    style(fig, pal, height=height, time_axis=False, hovermode="closest")
+    fig.update_xaxes(title_text=x_title)
     fig.update_yaxes(title_text=y_title, rangemode="tozero")
     return fig
 

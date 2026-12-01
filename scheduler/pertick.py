@@ -81,8 +81,8 @@ LIMIT_TEXT = {
 }
 
 TICK_COLUMNS = ["tick", "status", "solve_s", "mip_gap", "n_waiting", "n_started", "n_running",
-                "n_arrived", "n_done", "objective_g", "kept_carbon_g", "n_binaries",
-                "n_constraints", "tick_wall_s", "extended", "warm_start_filled"]
+                "n_arrived", "n_done", "objective_g", "kept_carbon_g", "n_variables",
+                "n_binaries", "n_constraints", "tick_wall_s", "extended", "warm_start_filled"]
 
 
 @dataclass
@@ -500,6 +500,11 @@ def per_tick_block(outcome: PerTickOutcome, settings: RunSettings) -> dict:
         # of those, stopped before a bound was found: gap unknown, left out of max_mip_gap
         "n_ticks_no_bound": sum(1 for r in ticks if _no_bound(r)),
         "total_solve_s": float(sum(r["solve_s"] for r in ticks)),
+        # wall clock of every tick, the stuck one too, summed over resumes (docs/PRD_CH6_COST_
+        # ZONES_SCALE.md §4); the evaluation after the last tick is left out
+        "total_wall_s": float(sum(r.get("tick_wall_s") or 0.0 for r in ticks)),
+        "mean_tick_solve_s": float(sum(r["solve_s"] for r in ticks) / len(ticks)) if ticks
+        else None,
         "slowest_tick": None if slow is None else slow["tick"],
         "slowest_tick_solve_s": None if slow is None else slow["solve_s"],
         "max_mip_gap": max((r["mip_gap"] for r in ticks if r.get("mip_gap") is not None),
@@ -575,6 +580,7 @@ def run_per_tick(scenario: Scenario, original: dict[int, int], settings: RunSett
                    "n_running": len(tick.running),
                    "n_arrived": sum(1 for w in scenario.workloads if w.A == t),
                    "n_done": len(state.end), "objective_g": None, "kept_carbon_g": None,
+                   "n_variables": None if res is None else res.n_variables,
                    "n_binaries": None if res is None else res.n_binaries,
                    "n_constraints": None if res is None else res.n_constraints,
                    "tick_wall_s": time.perf_counter() - t0,
@@ -638,7 +644,8 @@ def run_per_tick(scenario: Scenario, original: dict[int, int], settings: RunSett
             "n_done": len(state.end),
             "objective_g": None if res.objective_g is None else float(res.objective_g),
             "kept_carbon_g": _kept_carbon_g(tick, res),
-            "n_binaries": res.n_binaries, "n_constraints": res.n_constraints,
+            "n_variables": res.n_variables, "n_binaries": res.n_binaries,
+            "n_constraints": res.n_constraints,
             "tick_wall_s": time.perf_counter() - t0,
             "extended": bool(res.model_values.get("extended")),
             "warm_start_filled": res.model_values.get("warm_start_filled")})

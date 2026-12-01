@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import os
 import platform
 import subprocess
 from datetime import datetime, timezone
@@ -385,6 +386,44 @@ def _package_version(name: str) -> str | None:
         return None
 
 
+def _command(args: list[str]) -> str | None:
+    try:
+        out = subprocess.run(args, capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return (out.stdout.strip() or None) if out.returncode == 0 else None
+
+
+def _linux_field(path: str, key: str) -> str | None:
+    """The value of ``key: value`` in a /proc file, or None."""
+    try:
+        for line in Path(path).read_text().splitlines():
+            if line.split(":", 1)[0].strip() == key:
+                return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return None
+
+
+def machine() -> dict:
+    """The machine a run is solved on: OS, CPU model, logical cores, memory (GB) and Python.
+    A figure that cannot be read is None."""
+    system = platform.system()
+    if system == "Darwin":
+        os_name = f"macOS {platform.mac_ver()[0]}".strip()
+        cpu = _command(["sysctl", "-n", "machdep.cpu.brand_string"])
+        mem = _command(["sysctl", "-n", "hw.memsize"])
+        mem_gb = int(mem) / 1024 ** 3 if mem and mem.isdigit() else None
+    else:
+        os_name = platform.platform(terse=True)
+        cpu = _linux_field("/proc/cpuinfo", "model name") if system == "Linux" else None
+        kb = _linux_field("/proc/meminfo", "MemTotal") if system == "Linux" else None
+        mem_gb = int(kb.split()[0]) / 1024 ** 2 if kb and kb.split()[0].isdigit() else None
+    return {"os": os_name, "cpu": cpu or platform.processor() or None,
+            "cores": os.cpu_count(), "memory_gb": None if mem_gb is None else round(mem_gb, 1),
+            "python": platform.python_version()}
+
+
 def provenance(scenario: Scenario, made_with: str) -> dict:
     """What made a run: the release, the scenario build it was solved on, and the solver.
     Two runs are comparable when their scenario fingerprints are equal."""
@@ -398,6 +437,7 @@ def provenance(scenario: Scenario, made_with: str) -> dict:
         "scenario_built_with": scenario.built_with,
         "highspy": _package_version("highspy"),
         "python": platform.python_version(),
+        "machine": machine(),
     }
 
 

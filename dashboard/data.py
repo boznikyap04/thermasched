@@ -452,15 +452,39 @@ def kpi_frame(summary: dict, base: dict | None = None) -> pd.DataFrame:
         v, b = mine.get(key), other.get(key)
         if key == "E_cp_kWh" and not v and not b:
             continue
-        scale = KPI_SCALE.get(key, 1.0)
-        v = np.nan if v is None else float(v) * scale
-        b = np.nan if b is None else float(b) * scale
-        diff = v - b
-        pct = diff / abs(b) * 100 if b and not np.isnan(diff) else np.nan
-        rows.append(dict(key=key, label=label, unit=unit, better=better,
-                         value=v, base=b, diff=diff, pct=pct))
-    return pd.DataFrame(rows, columns=["key", "label", "unit", "better", "value", "base",
-                                       "diff", "pct"])
+        rows.append(_kpi_row(key, label, unit, better, v, b, KPI_SCALE.get(key, 1.0)))
+    return pd.DataFrame(rows, columns=KPI_COLUMNS)
+
+
+KPI_COLUMNS = ["key", "label", "unit", "better", "value", "base", "diff", "pct"]
+
+
+def _kpi_row(key, label, unit, better, v, b, scale: float = 1.0) -> dict:
+    v = np.nan if v is None else float(v) * scale
+    b = np.nan if b is None else float(b) * scale
+    diff = v - b
+    pct = diff / abs(b) * 100 if b and not np.isnan(diff) else np.nan
+    return dict(key=key, label=label, unit=unit, better=better, value=v, base=b, diff=diff,
+                pct=pct)
+
+
+# (key in electricity_water, label, unit, better) for the electricity and water tiles.
+COST_KPIS = [
+    ("cost_E_total_php", "Electricity cost", "₱", "lower"),
+    ("water_pumped_L", "Water pumped round the cold-plate loop", "L", "neutral"),
+    ("water_used_L", "Water used up", "L", "lower"),
+]
+
+
+def cost_kpi_frame(used: pd.DataFrame, base: pd.DataFrame | None = None) -> pd.DataFrame:
+    """The electricity cost and water tiles of the optimized schedule, as kpi_frame: ``used``
+    and ``base`` are electricity_water of the run and of its Base."""
+    def opt(frame):
+        return frame.loc["optimized"] if frame is not None and "optimized" in frame.index \
+            else {}
+    mine, other = opt(used), opt(base)
+    return pd.DataFrame([_kpi_row(k, label, unit, better, mine.get(k), other.get(k))
+                         for k, label, unit, better in COST_KPIS], columns=KPI_COLUMNS)
 
 
 def checks_frame(summary: dict) -> pd.DataFrame:
@@ -555,6 +579,17 @@ def against_base(run: Run, label: str, base: Run | None = None) -> Run:
         run, variants=tuple(name for _, name in pairs), period=stack("period"),
         server_period=stack("server_period"), zone_period=stack("zone_period"),
         schedule=stack("schedule"), compliance_zones=stack("compliance_zones"))
+
+
+def crac_over_day(run: Run, variant: str = "optimized") -> pd.DataFrame:
+    """CRAC electricity of every zone together per period: t, time, E_crac_kWh (the CRAC
+    power times the period length). One zone (6.1 Test 3) against the Base's two summed."""
+    zp = run.zone_period
+    zp = zp[zp["variant"] == variant] if not zp.empty else zp
+    if zp.empty:
+        return pd.DataFrame(columns=["t", "time", "E_crac_kWh"])
+    e = zp.assign(E_crac_kWh=zp["P_crac_kW"] * run.dt_seconds / 3600)
+    return e.groupby(["t", "time"], as_index=False)["E_crac_kWh"].sum()
 
 
 def throttled_servers(run: Run) -> pd.DataFrame:
@@ -794,6 +829,132 @@ def solver_sentence(solver: dict, ticks: dict | None = None) -> str:
     return f"{status_text(status)}{took}."
 
 
+# ---------------------------------------------------------------------------
+# Electricity and water: what a run used and what it cost
+# ---------------------------------------------------------------------------
+
+PRICE = ex.ELECTRICITY_PRICE_PHP_PER_KWH
+NO_PRICE = "no price set"
+# Electricity parts, stored in summary.json totals: column -> label.
+ELECTRICITY_PARTS = {"E_IT_kWh": "Servers (IT)", "E_crac_kWh": "CRAC",
+                     "E_cp_kWh": "Cold-plate pumps", "E_total_kWh": "Total"}
+COST_NOTE = (f"Electricity cost at {ex.ELECTRICITY_PRICE_TEXT}. Water: the cold-plate loop is "
+             "closed, so a run uses no water up (0 L); the water pumped round the loop is the "
+             "same water going round, shown unpriced. No water price is set yet.")
+
+
+def water_cost(used_L: float | None):
+    """₱ for the water used up, or NO_PRICE while the group has given no water price."""
+    if ex.WATER_PRICE_PHP_PER_L is None or used_L is None:
+        return NO_PRICE
+    return used_L * ex.WATER_PRICE_PHP_PER_L
+
+
+def water_pumped_L(server_period: pd.DataFrame, plates: list[int] | None,
+                   dt_seconds: float) -> float:
+    """Litres pumped round the cold-plate loop over the day: flow (L/min, per plate) times the
+    period length, summed over plates and periods. 0 for a run with no cold plates."""
+    if server_period.empty or "cp_flow_Lmin" not in server_period:
+        return 0.0
+    flow = pd.to_numeric(server_period["cp_flow_Lmin"], errors="coerce").fillna(0.0)
+    n = (server_period["s"].map(lambda s: plates[int(s) - 1]) if plates
+         else (flow > 0).astype(int))
+    return float((flow * n).sum() * dt_seconds / 60.0)
+
+
+def electricity_water(summary: dict, run_dir: str | Path) -> pd.DataFrame:
+    """One row per schedule with a full day (baseline, optimized): kWh and ₱ of each part of
+    ELECTRICITY_PARTS (``<part>`` and ``cost_<part>``), water pumped round the cold-plate loop
+    (``water_pumped_L``), water used up (``water_used_L``, 0: the loop is closed) and its cost
+    (``water_cost_php``). Read from summary.json and each schedule's server_period.csv."""
+    dt = float((summary.get("scenario") or {}).get("dt_seconds", 300.0))
+    plates = (summary.get("cold_plates") or {}).get("plates_per_server")
+    rows = []
+    for v in VARIANTS:
+        block = summary.get(v) or {}
+        if v == "optimized" and not summary.get("has_optimized_schedule"):
+            continue
+        tot = block.get("totals") or {}
+        if not tot:
+            continue
+        row = {"variant": v}
+        for k in ELECTRICITY_PARTS:
+            kwh = tot.get(k)
+            row[k] = kwh
+            row["cost_" + k.removesuffix("_kWh") + "_php"] = None if kwh is None else kwh * PRICE
+        path = Path(run_dir) / v / "server_period.csv"
+        sp = (pd.read_csv(path, usecols=lambda c: c in ("s", "cp_flow_Lmin"))
+              if path.is_file() else pd.DataFrame())
+        row["water_pumped_L"] = water_pumped_L(sp, plates, dt)
+        row["water_used_L"] = 0.0
+        row["water_cost_php"] = water_cost(0.0)
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("variant") if rows else pd.DataFrame()
+
+
+# ---------------------------------------------------------------------------
+# Runtime: how long a run took, how large its model was, and on what machine
+# ---------------------------------------------------------------------------
+
+NOT_RECORDED = "not recorded"
+
+
+def machine_text(summary: dict) -> str:
+    """'macOS 26.6 · Apple M4 · 10 cores · 16 GB · Python 3.12.13', or NOT_RECORDED for runs
+    made before release 1.6.0."""
+    m = provenance(summary).get("machine")
+    if not isinstance(m, dict):
+        return NOT_RECORDED
+    parts = [m.get("os"), m.get("cpu"),
+             f"{m['cores']} cores" if m.get("cores") else None,
+             f"{m['memory_gb']:g} GB" if m.get("memory_gb") else None,
+             f"Python {m['python']}" if m.get("python") else None]
+    return " · ".join(p for p in parts if p) or NOT_RECORDED
+
+
+def _size(row) -> dict:
+    """Model size of one tick (a ticks.csv row): variables (None before release 1.6.0),
+    binaries, constraints."""
+    def num(k):
+        v = row.get(k) if hasattr(row, "get") else None
+        return None if v is None or pd.isna(v) else int(v)
+    return {"n_variables": num("n_variables"), "n_binaries": num("n_binaries"),
+            "n_constraints": num("n_constraints")}
+
+
+def runtime_info(summary: dict, run_dir: str | Path) -> dict:
+    """How long a run took and how large its model was: total_wall_s (every tick's wall
+    clock), total_solve_s, mean_tick_solve_s, slowest_tick_solve_s, slowest_tick,
+    n_ticks_optimal, n_ticks_at_cap, first (tick 1's model, the whole day ahead) and largest
+    (the largest tick's model) as {n_variables, n_binaries, n_constraints}, and machine (its
+    text, or NOT_RECORDED). Runs made before release 1.6.0 have the figures computed from
+    ticks.csv; their variables are only known for the largest tick (summary.json's solver
+    block). A run planned for the whole day at once has one model and no ticks."""
+    sol, ticks = summary.get("solver") or {}, per_tick_info(summary) or {}
+    out = dict(total_wall_s=ticks.get("total_wall_s"), total_solve_s=sol.get("solve_time_s"),
+               mean_tick_solve_s=ticks.get("mean_tick_solve_s"),
+               slowest_tick_solve_s=ticks.get("slowest_tick_solve_s"),
+               slowest_tick=ticks.get("slowest_tick"),
+               n_ticks_optimal=ticks.get("n_ticks_optimal"),
+               n_ticks_at_cap=ticks_at_cap(ticks) if ticks else None,
+               first=None, largest=None, machine=machine_text(summary))
+    frame = load_ticks(run_dir) if ticks else None
+    if frame is not None and len(frame):
+        if out["total_wall_s"] is None and "tick_wall_s" in frame:
+            out["total_wall_s"] = float(pd.to_numeric(frame["tick_wall_s"]).sum())
+        if out["mean_tick_solve_s"] is None:
+            out["mean_tick_solve_s"] = float(frame["solve_s"].mean())
+        out["first"] = _size(frame.iloc[0])
+        out["largest"] = {k: int(frame[k].max()) if k in frame and frame[k].notna().any()
+                          else None for k in ("n_variables", "n_binaries", "n_constraints")}
+    elif sol.get("n_variables"):
+        out["largest"] = {k: sol.get(k) for k in ("n_variables", "n_binaries", "n_constraints")}
+    if out["largest"] is not None and out["largest"]["n_variables"] is None \
+            and sol.get("n_variables"):
+        out["largest"]["n_variables"] = sol["n_variables"]
+    return out
+
+
 def compare_runs(runs: list[RunRef]) -> pd.DataFrame:
     """One row per run (summary.json only): settings, solver and key metrics."""
     rows = []
@@ -964,6 +1125,8 @@ CHAPTER6_COLUMNS = {
     "configuration": "Configuration",
     "servers": "Servers",
     "level": "Load level",
+    "n_workloads": "Workloads (jobs)",
+    "n_zones": "Cooling zones",
     "section": "Section",
     "tag": "Test",
     "label": "Run",
@@ -971,6 +1134,8 @@ CHAPTER6_COLUMNS = {
     "release": "Release",
     "wait_mean_min": "Average waiting time (min)",
     "wait_max_min": "Longest waiting time (min)",
+    "wait_ts_mean_min": "Average waiting time, time-sensitive (min)",
+    "wait_dt_mean_min": "Average waiting time, delay-tolerant (min)",
     "exec_mean_min": "Average execution time (min)",
     "turnaround_mean_min": "Average completion time, from arrival (min)",
     "turnaround_max_min": "Longest completion time, from arrival (min)",
@@ -983,6 +1148,10 @@ CHAPTER6_COLUMNS = {
     "E_cooling_kWh": "Cooling electricity, CRAC + cold plates (kWh)",
     "E_total_kWh": "Total electricity (kWh)",
     "carbon_kg": "Total carbon emissions (kg CO2)",
+    "cost_php": "Electricity cost (₱)",
+    "water_pumped_L": "Water pumped round the cold-plate loop (L)",
+    "water_used_L": "Water used up (L)",
+    "water_cost_php": "Water cost (₱)",
     "T_mean_C": "Average server temperature (°C)",
     "T_max_C": "Highest server temperature (°C)",
     "n_periods_above_dvfs": "Server periods above the slowdown onset, 75 °C",
@@ -998,6 +1167,13 @@ CHAPTER6_COLUMNS = {
     "status": "Solver status",
     "mip_gap": "MIP gap (per tick: the worst tick's)",
     "solve_time_s": "Solve time (s; per tick: all ticks)",
+    "total_wall_s": "Run time, wall clock (s)",
+    "mean_tick_solve_s": "Average solve per tick (s)",
+    "slowest_tick_solve_s": "Longest solve per tick (s)",
+    "n_variables": "Variables (largest tick)",
+    "n_binaries": "Binary variables (largest tick)",
+    "n_constraints": "Constraints (largest tick)",
+    "machine": "Machine",
     "time_limit_s": "Time limit (s)",
     "n_ticks": "Ticks re-planned",
     "n_ticks_at_cap": "Ticks at the per-tick cap",
@@ -1007,26 +1183,31 @@ CHAPTER6_COLUMNS = {
 }
 # Columns that hold results, for the change against each section's reference.
 CHAPTER6_METRICS = tuple(k for k in CHAPTER6_COLUMNS if k not in {
-    "configuration", "servers", "level", "section", "tag", "label", "run", "release",
-    "n_unplaced", "status", "mip_gap", "solve_time_s", "time_limit_s", "n_ticks",
-    "n_ticks_at_cap", "tick_time_limit_s", "stuck_tick", "stuck_reason"})
+    "configuration", "servers", "level", "n_workloads", "n_zones", "section", "tag", "label",
+    "run", "release", "water_cost_php", "n_unplaced", "status", "mip_gap", "solve_time_s",
+    "total_wall_s", "mean_tick_solve_s", "slowest_tick_solve_s", "n_variables", "n_binaries",
+    "n_constraints", "machine", "time_limit_s", "n_ticks", "n_ticks_at_cap",
+    "tick_time_limit_s", "stuck_tick", "stuck_reason"})
+# Electricity cost and water, in every section's table.
+COST_WATER = ("cost_php", "water_pumped_L", "water_used_L", "water_cost_php")
 # What each section measures (the Chapter 6 document's "What to measure"), in its order.
 SECTION_MEASURES = {
     "6.1": ("n_moved_server", "n_moved_zone", "util_mean_pct", "E_crac_zone1_kWh",
-            "E_crac_zone2_kWh", "E_total_kWh", "carbon_kg", "n_late", "pct_late", "T_mean_C",
-            "T_max_C"),
+            "E_crac_zone2_kWh", "E_crac_kWh", "E_total_kWh", "carbon_kg", "n_late", "pct_late",
+            "wait_mean_min", "wait_ts_mean_min", "wait_dt_mean_min", "T_mean_C", "T_max_C",
+            *COST_WATER),
     "6.2": ("T_mean_C", "T_max_C", "H_mean_C", "E_crac_kWh", "E_cp_Wh", "E_cooling_kWh",
-            "carbon_kg"),
+            "carbon_kg", *COST_WATER),
     "6.3": ("exec_mean_min", "wait_mean_min", "turnaround_mean_min", "n_late", "pct_late",
             "T_mean_C", "T_max_C", "DPF_min", "n_throttled_servers", "E_total_kWh",
-            "carbon_kg"),
+            "carbon_kg", *COST_WATER),
     "6.4": ("n_moved_server", "E_IT_kWh", "E_crac_kWh", "E_cp_Wh", "carbon_kg",
             "turnaround_mean_min", "wait_mean_min", "n_late", "T_mean_C", "T_max_C",
-            "DPF_min"),
+            "DPF_min", *COST_WATER),
     "6.5": ("carbon_kg", "E_total_kWh", "E_IT_kWh", "E_crac_kWh", "E_cp_Wh",
             "turnaround_mean_min", "turnaround_max_min", "wait_mean_min", "exec_mean_min",
             "n_late", "pct_late", "T_max_C", "n_periods_above_dvfs", "n_periods_above_cap",
-            "DPF_min"),
+            "DPF_min", *COST_WATER),
 }
 
 
@@ -1053,9 +1234,15 @@ def schedule_times(schedule_csv: str | Path, dt_seconds: float) -> dict:
 def chapter6_row(ref: RunRef, summary: dict) -> dict:
     """The Chapter 6 figures of one run, from its optimized result."""
     pv, sol, st = provenance(summary), summary.get("solver") or {}, summary.get("settings") or {}
+    sc = summary.get("scenario") or {}
+    rt = runtime_info(summary, ref.path)
     row = dict(run=ref.name, release=pv.get("thermasched_version") or UNVERSIONED,
+               n_workloads=sc.get("I"), n_zones=sc.get("Z"),
                status=sol.get("status"), mip_gap=sol.get("mip_gap"),
-               solve_time_s=sol.get("solve_time_s"), time_limit_s=st.get("time_limit_s"))
+               solve_time_s=sol.get("solve_time_s"), time_limit_s=st.get("time_limit_s"),
+               total_wall_s=rt["total_wall_s"], mean_tick_solve_s=rt["mean_tick_solve_s"],
+               slowest_tick_solve_s=rt["slowest_tick_solve_s"], machine=rt["machine"],
+               **(rt["largest"] or {}))
     ticks = per_tick_info(summary)
     if ticks is not None:       # the whole-day time limit plays no part in a per-tick run
         row.update(time_limit_s=None, n_ticks=ticks.get("n_ticks"),
@@ -1090,7 +1277,15 @@ def chapter6_row(ref: RunRef, summary: dict) -> dict:
         n_periods_above_dvfs=met.get("periods_above_dvfs"),
         n_periods_above_cap=met.get("periods_above_cap"),
     )
+    used = electricity_water(summary, ref.path)
+    if "optimized" in used.index:
+        opt_use = used.loc["optimized"]
+        row.update(cost_php=opt_use["cost_E_total_php"], water_pumped_L=opt_use["water_pumped_L"],
+                   water_used_L=opt_use["water_used_L"], water_cost_php=opt_use["water_cost_php"])
     dt = (summary.get("scenario") or {}).get("dt_seconds", 300.0)
+    for key, col in (("mean_wait_RT", "wait_ts_mean_min"), ("mean_wait_DT", "wait_dt_mean_min")):
+        if tot.get(key) is not None:
+            row[col] = float(tot[key]) * float(dt) / 60.0
     schedule = Path(ref.path) / "optimized" / "schedule.csv"
     if schedule.is_file():
         row.update(schedule_times(schedule, float(dt)))
@@ -1246,6 +1441,39 @@ def chapter6_changes(table: pd.DataFrame) -> pd.DataFrame:
                 else:
                     out.at[i, col] = _clean((float(v) - float(r)) / abs(float(r)) * 100.0)
     return out
+
+
+# How a run ended, for the 6.7 markers: key -> words.
+OUTCOMES = {"gap": "every tick reached the gap", "cap": "some ticks hit the cap",
+            "stuck": "stuck before the end of the day"}
+
+
+def model_size_frame(table: pd.DataFrame) -> pd.DataFrame:
+    """Section 6.7: one row per run of the Chapter 6 table (the Base once, as 6.1's), with
+    configuration, servers (a number), level, test (section, tag and name), test_id, jobs,
+    zones, solve_min (all ticks), mean_tick_s, longest_tick_s, wall_min, outcome (an OUTCOMES
+    key) and machine. A stuck run's times stop at its stuck tick."""
+    ran = table[has_result(table)].drop_duplicates(["configuration", "run"])
+    names = {(s.key, tag): tid for s in ex.SECTIONS for tag, tid in s.tests}
+
+    def outcome(r) -> str:
+        if pd.notna(r["stuck_tick"]):
+            return "stuck"
+        return "cap" if (pd.notna(r["n_ticks_at_cap"]) and r["n_ticks_at_cap"] > 0) else "gap"
+    num = lambda k: pd.to_numeric(ran[k], errors="coerce")   # noqa: E731
+    return pd.DataFrame({
+        "configuration": ran["configuration"],
+        "servers": ran["servers"].str.split().str[0].astype(int),
+        "level": ran["level"],
+        "test": [f"{r.section} {r.tag} · {r.label}" if r.label != ex.TEST_BY_ID["base"].name
+                 else r.label for r in ran.itertuples()],
+        "test_id": [names[(r.section, r.tag)] for r in ran.itertuples()],
+        "jobs": num("n_workloads"), "zones": num("n_zones"),
+        "solve_min": num("solve_time_s") / 60.0, "wall_min": num("total_wall_s") / 60.0,
+        "mean_tick_s": num("mean_tick_solve_s"), "longest_tick_s": num("slowest_tick_solve_s"),
+        "outcome": [outcome(r) for _, r in ran.iterrows()],
+        "machine": ran["machine"],
+    }).reset_index(drop=True)
 
 
 def _supply_fixed(settings: dict) -> float:

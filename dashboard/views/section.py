@@ -80,7 +80,8 @@ def _comparison(rows: pd.DataFrame, section: ex.Section, changes: bool) -> pd.Da
         values = []
         for k in measures:
             text = fmt_value(k, r[k]) if ran else "–"
-            if changes and ran and i > 0 and pd.notna(pct.at[i, k]):
+            if changes and ran and i > 0 and k in data.CHAPTER6_METRICS \
+                    and pd.notna(pct.at[i, k]):
                 text += f" ({pct.at[i, k]:+.1f} %)"
             values.append(text)
         values += [r["run"] if ran else "–", status_cell(r),
@@ -157,6 +158,27 @@ def _chart(rows: pd.DataFrame, section: str) -> None:
         title = "Electricity by component (carbon follows it, weighted by the hour)"
     st.markdown(f"**{title}**")
     state.chart(fig, key=f"section-chart-{section}")
+
+
+def _one_zone(scheduled: list[tuple[str, data.Run]], section: ex.Section) -> None:
+    """6.1 Test 3: CRAC electricity over the day, one zone against the Base's two summed."""
+    by_id = {tid: tag for tag, tid in section.tests}
+    runs = dict(scheduled)
+    one, base = runs.get(by_id["s1_t3_one_zone"]), runs.get(section.reference)
+    if one is None or base is None:
+        return
+    one_tag = by_id["s1_t3_one_zone"]
+    st.markdown(f"**CRAC electricity over the day: {one_tag}, one zone, against the "
+                f"{section.reference}'s zones together**")
+    state.chart(charts.crac_over_day(
+        {f"{one_tag}, one zone": data.crac_over_day(one),
+         f"{section.reference}, both zones summed": data.crac_over_day(base)}, state.pal()),
+        key="section-one-zone-crac")
+    totals = {tag: float(data.crac_over_day(run)["E_crac_kWh"].sum())
+              for tag, run in ((one_tag, one), (section.reference, base))}
+    st.caption(f"CRAC electricity per {one.dt_seconds / 60:g}-minute period. Over the day: "
+               + ", ".join(f"{tag} {v:.3f} kWh" for tag, v in totals.items()) + ". With one "
+               "zone, one supply temperature per period serves every server.")
 
 
 def _servers(loaded: list[tuple[str, data.Run]], section: str) -> None:
@@ -272,6 +294,8 @@ def _this_configuration(table, cat, config: ex.Configuration, section: ex.Sectio
         st.caption(f"Left out of the chart and the tables below, with no full-day schedule: "
                    f"{', '.join(left_out)}.")
     _chart(shown, section.key)
+    if section.key == "6.1":
+        _one_zone(scheduled, section)
     _servers(scheduled, section.key)
     if section.key in MOVES:
         _moves(scheduled, section.key)
@@ -293,7 +317,8 @@ def _across(table: pd.DataFrame, section: ex.Section, scope: state.Scope) -> Non
                    "drawn until peak demand reaches its share of the fleet's cores or memory, "
                    "whichever fills first: " + ", ".join(f"{lv.label.lower()} {lv.target:.0%}"
                                                for lv in ex.LEVELS) + ".")
-    measures = data.SECTION_MEASURES[section.key]
+    # numbers only: the water cost reads "no price set" until the group gives a water price
+    measures = [k for k in data.SECTION_MEASURES[section.key] if k in data.CHAPTER6_METRICS]
     measure = st.selectbox("Measure", measures, format_func=data.CHAPTER6_COLUMNS.get,
                            key=f"across-measure-{section.key}", width=420)
     grid = (rows.assign(value=pd.to_numeric(rows[measure], errors="coerce"))
