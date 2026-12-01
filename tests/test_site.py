@@ -10,7 +10,7 @@ from dashboard import data
 from scheduler import experiments as ex
 
 ROOT = data.REPO_ROOT
-CONFIGS = list(ex.FLEETS)
+CONFIGS = list(data.FLEETS)
 LEVELS = [lv.key for lv in ex.LEVELS]
 
 pytestmark = pytest.mark.skipif(not data.discover_runs(), reason="no runs under results/")
@@ -49,10 +49,10 @@ def test_overview():
     assert at.dataframe
     assert any(data.cold_plate_server_text() in c.value for c in at.caption)
     assert not any("MHz" in c.value for c in at.caption)
-    # the 2-server fleet has no run in this release, and says so
-    assert any("Not run in this release: 2 servers (every load level)" in c.value for c in at.caption)
+    # the site has two fleets, 10 and 6 servers: 2 servers is neither offered nor listed
+    assert not any("2 servers" in c.value for c in at.caption)
     grid = at.dataframe[0].value.set_index("Test")
-    assert grid["2 · heavy"].isin(["–", "n/a"]).all()
+    assert {c.split(" · ")[0] for c in grid.columns} == {"10", "6"}
     # a configuration in the release: "·" (not run yet) exactly where a test has no run, as
     # for 6.5 on 10 servers; every test of 6.1 to 6.4 has its run on the heavy day
     from dashboard.views import chapter6
@@ -97,9 +97,6 @@ def test_section_pages(key, config, level):
     _ok(at)
     assert at.segmented_control(key=f"config-{key}").value == config
     assert at.segmented_control(key=f"level-{key}").value == level
-    if config == "servers2" and key == "6.2" and level != "across":
-        assert "does not apply" in at.info[0].value
-        assert data.cold_plate_server_text() in at.info[0].value
     if config != "across" and level != "across":
         fleet = data.fleet_text(ex.configuration(config, level))
         assert any(fleet in c.value for c in at.caption)
@@ -123,10 +120,10 @@ def test_picking_a_configuration_carries_to_the_next_page():
     at = _section("6.1").run()
     assert at.segmented_control(key="config-6.1").value == "servers10"   # first fleet with runs
     assert at.segmented_control(key="level-6.1").value == "normal"
-    at.segmented_control(key="config-6.1").set_value("servers2").run()
+    at.segmented_control(key="config-6.1").set_value("servers6").run()
     _ok(at)
-    assert at.session_state["config"] == "servers2"
-    assert at.query_params["config"] == "servers2"
+    assert at.session_state["config"] == "servers6"
+    assert at.query_params["config"] == "servers6"
 
     other = _section("6.4")
     at.segmented_control(key="level-6.1").set_value("heavy").run()
@@ -134,7 +131,7 @@ def test_picking_a_configuration_carries_to_the_next_page():
     other.session_state["config"] = at.session_state["config"]
     other.session_state["level"] = at.session_state["level"]
     other.run()
-    assert other.segmented_control(key="config-6.4").value == "servers2"
+    assert other.segmented_control(key="config-6.4").value == "servers6"
     assert other.segmented_control(key="level-6.4").value == "heavy"
 
 
@@ -218,15 +215,11 @@ def test_test_charts_6_servers(section, test, topic):
     assert toggle.disabled == (test == ex.SECTION_BY_KEY[section].reference or base_stuck)
 
 
-@pytest.mark.parametrize("config", ["servers6", "servers2"])
-def test_test_charts_other_configurations(config):
-    at = _charts(config, "6.2", "Test 1")
+def test_test_charts_other_configurations():
+    at = _charts("servers6", "6.2", "Test 1")
     _ok(at)
-    if config == "servers2":
-        assert "does not apply" in at.info[0].value
-    else:
-        assert at.metric                    # 6.2 Test 1 has a run on six servers
-    _ok(_charts(config, "6.1", "Base"))
+    assert at.metric                        # 6.2 Test 1 has a run on six servers
+    _ok(_charts("servers6", "6.1", "Base"))
 
 
 def test_test_charts_say_when_a_test_keeps_the_base_schedule():
@@ -302,21 +295,18 @@ def test_section_page_with_stuck_runs():
                    for c in at.caption)
 
 
-@pytest.mark.parametrize("key", [s.key for s in ex.SECTIONS])
-def test_a_configuration_not_run_in_this_release(key):
-    at = _section(key)
-    at.session_state["config"] = "servers2"
-    at.session_state["level"] = "heavy"
+def test_the_picker_offers_10_and_6_servers_and_an_old_2_server_link_opens_on_runs():
+    """The 2-server fleet is off the site (docs/adr/0003): a ?config=servers2 link from before
+    opens on the first fleet with runs, not on an empty page."""
+    at = _section("6.1")
+    at.query_params["config"] = "servers2"
     at.run()
     _ok(at)
-    if key == "6.2":                        # no cold plate on 2 servers: 6.2 does not apply
-        assert "does not apply" in at.info[0].value
-    else:
-        assert any("2 servers · heavy day is not run in this release" in i.value
-                   for i in at.info)
-    at = _charts("servers2", key, "Base", level="heavy")
-    _ok(at)
-    assert "not run in this release" in at.info[0].value
+    picker = at.segmented_control(key="config-6.1")
+    assert list(picker.options) == ["10 servers", "6 servers", "Across server counts"]
+    assert picker.value == "servers10"
+    assert at.query_params["config"] == "servers10"
+    assert at.dataframe
 
 
 def test_model_size_page_reads_every_run_on_the_site():

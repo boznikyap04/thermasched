@@ -8,9 +8,9 @@ files.
 
 The fleets have three speed tiers of two server models: slow, Dell PowerEdge R840 at 2.1 GHz;
 mid, R840 at 2.4 GHz; fast, C6320 at 2.6 GHz, the only servers with a cold plate (all are
-cooled by the CRAC). 10 servers are 3 slow, 4 mid and 3 fast; 6 servers 2 / 2 / 2; 2 servers
-two mid. The site takes each tier's frequency from `TIERS` in `scheduler/experiments.py`, and
-the model of each server from the `model` column of the scenario's `servers.csv` when it has
+cooled by the CRAC). 10 servers are 3 slow, 4 mid and 3 fast; 6 servers 2 / 2 / 2. The site
+takes each tier's frequency from `TIERS` in `scheduler/experiments.py`, and the model of each
+server from the `model` column of the scenario's `servers.csv` when it has
 one (scenarios built before release 1.4.0 have none).
 
 ## 1. Start the dashboard
@@ -31,7 +31,7 @@ The dashboard finds a run only when its `summary.json` is at this location:
 ```
 results/
 └── <folder>/                   the scenario's name: servers10, servers10_light,
-                                servers10_heavy, servers6, ..., servers2_heavy
+                                servers10_heavy, servers6, ..., servers6_heavy
     └── <run-name>/             any name; the site names a Chapter 6 run by its test
         ├── summary.json        required
         ├── comparison_period.csv
@@ -45,9 +45,9 @@ results/
 A run shows on the site when it was solved on one of the configurations' scenarios: the normal
 day of 10 servers is `servers10` (earlier `thesis10`), its light and heavy days
 `servers10_light` and `servers10_heavy`, and each has a `_swing` twin for 6.4 Test 3b; the
-same for `servers6` (earlier `consolidated6`) and `servers2` (two mid servers). The list is in
-`scheduler/experiments.py`. The `servers6` and `servers10` scenarios are in `scenarios/`;
-`servers2` is added when it is run. A run
+same for `servers6` (earlier `consolidated6`). The list is in `scheduler/experiments.py`; the
+site shows its 10- and 6-server fleets (`FLEETS` in `dashboard/data.py`). The `servers6` and
+`servers10` scenarios are in `scenarios/`. A run
 is matched to its test by its settings, not its folder name, so a run made in the batch
 notebook shows under its test too.
 
@@ -78,7 +78,7 @@ notebooks write this structure for you.
 ## 3. Use the dashboard
 
 The sidebar lists the pages. On every page but the Overview, pick the configuration at the
-top: **10 servers**, **6 servers** or **2 servers**. The choice stays the same when you go to
+top: **10 servers** or **6 servers**. The choice stays the same when you go to
 another page, and the browser URL keeps it (`?config=servers6`), so a link opens the same
 view. *Test charts* keeps its scenario, test and topic the same way
 (`?section=6.4&test=Test+3b&topic=Workloads`).
@@ -91,8 +91,7 @@ view. *Test charts* keeps its scenario, test and topic the same way
 | **Test charts › Charts and key results** | one test of one configuration: pick the scenario, then the test (Base, Test 1, ...). It shows the run's settings, its key results (carbon, energy, hottest server, lowest headroom, missed deadlines, workloads moved) with their change against the Base of its scenario; electricity cost, water pumped round the cold-plate loop, water used up and water cost, with kWh and ₱ of each part for the baseline and the optimized schedule; the solver's outcome with the run time, average and longest tick, model size and machine; and the run's self-checks. Then one topic at a time: **Servers** (utilization, temperature, headroom, effective capability, IT power and DPF per server, and a temperature heatmap), **Cooling** (CRAC supply temperature and energy per zone; coolant and flow of the cold plates), **Energy and carbon** (energy by component, carbon and carbon intensity per period) and **Workloads** (a Gantt chart with filters). The Base's optimized schedule is drawn dashed; switch it off with *Base dashed*. When a test has the same schedule as the Base, the page says so |
 | **Outputs › Output files** | every CSV of a run, as the run wrote it: pick the configuration, the run (named by its test; the validation runs `v_…` and older solves of a test come after) and the file; a stuck run opens on its `partial_schedule.csv`. Each file downloads as it is. A warning shows if the run was solved on a different build of its scenario than the one in `scenarios/` |
 
-6.2 needs a server with a cold plate (a fast server: a C6320 at 2.6 GHz), so it does not
-apply to 2 servers. When several runs match one test, the newest is used.
+When several runs match one test, the newest is used.
 
 6.5 (ablation) shows Model A (starts on arrival, planner without the thermal slowdown),
 Model B (flexible starts, planner without the slowdown) and Model C, in that order. Model C
@@ -127,8 +126,8 @@ one: it keeps `summary.json`, `ticks.csv` and `partial_schedule.csv` (the worklo
 before the stuck tick), but has no full-day schedule. The overview and the scenario pages show
 it as stuck at its tick, with blank measures and no bars or per-server figures; *Test charts*
 says at which tick (and local time) and why it stopped, what it keeps, and charts the solve
-time of every tick up to it. A configuration with no run at all (in release 1.5.3, the 2-server
-fleet) shows as *not run in this release*.
+time of every tick up to it. A configuration with no run at all shows as *not run in this
+release*.
 
 Most charts are interactive. Hover for values, drag to zoom, and double-click to reset.
 

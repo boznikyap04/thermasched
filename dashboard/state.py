@@ -15,7 +15,7 @@ from dashboard.theme import PLOTLY_CONFIG, Palette, palette
 
 # The server count and load level picked on any page. Streamlit drops a widget's state when
 # its page is left, so the choices live here and every page's pickers start from them (and
-# from ?config= and ?level=). CONFIG_KEY holds the fleet: servers10, servers6 or servers2.
+# from ?config= and ?level=). CONFIG_KEY holds the fleet: servers10 or servers6.
 CONFIG_KEY = "config"
 LEVEL_KEY = "level"
 ACROSS = "across"
@@ -122,16 +122,16 @@ def _picker(name: str, label: str, keys: list[str], page: str, default: str,
 
 
 def pick_scope(page: str, across: bool = False) -> Scope:
-    """The server-count picker (10 / 6 / 2 servers) and the load-level picker (light / normal /
+    """The server-count picker (10 / 6 servers) and the load-level picker (light / normal /
     heavy day) of a page. With ``across``, one of them may be set to *Across ...*, never
     both. Every page starts from the last choice."""
-    fleets, levels = list(ex.FLEETS), [lv.key for lv in ex.LEVELS]
+    fleets, levels = list(data.FLEETS), [lv.key for lv in ex.LEVELS]
     with st.container(horizontal=True, gap="large"):
         fleet = _picker(CONFIG_KEY, "Servers",
                         fleets + ([ACROSS] if across and st.session_state.get(LEVEL_KEY) != ACROSS
                                   else []),
                         page, first_fleet_with_runs(),
-                        lambda k: ACROSS_FLEETS_LABEL if k == ACROSS else ex.FLEETS[k].size_label)
+                        lambda k: ACROSS_FLEETS_LABEL if k == ACROSS else data.FLEETS[k].size_label)
         level = _picker(LEVEL_KEY, "Load level",
                         levels + ([ACROSS] if across and fleet != ACROSS else []),
                         page, ex.NORMAL,
@@ -140,11 +140,11 @@ def pick_scope(page: str, across: bool = False) -> Scope:
 
 
 def first_fleet_with_runs() -> str:
-    """The fleet a first visit opens on: the first (10, 6, 2 servers) with a run under
+    """The fleet a first visit opens on: the first (10, then 6 servers) with a run under
     results/, so the site never opens on an empty page; the first fleet when none has."""
     with_runs = {ex.CONFIGURATION_BY_KEY[k].fleet_key
                  for k in data.config_runs(discover_runs()) if k in ex.CONFIGURATION_BY_KEY}
-    return next((f for f in ex.FLEETS if f in with_runs), next(iter(ex.FLEETS)))
+    return next((f for f in data.FLEETS if f in with_runs), next(iter(data.FLEETS)))
 
 
 def pick_config(page: str) -> ex.Configuration:
