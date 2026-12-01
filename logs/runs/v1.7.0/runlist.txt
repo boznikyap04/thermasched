@@ -82,3 +82,9 @@ servers10_heavy__s4_t3a_ci_flat      python -m scheduler.run --scenario servers1
 servers10_light_swing__s4_t3b_ci_swing python -m scheduler.run --scenario servers10_light_swing --run-name s4_t3b_ci_swing --results-dir _mac/results --per-tick
 servers10_swing__s4_t3b_ci_swing     python -m scheduler.run --scenario servers10_swing --run-name s4_t3b_ci_swing --results-dir _mac/results --per-tick
 servers10_heavy_swing__s4_t3b_ci_swing python -m scheduler.run --scenario servers10_heavy_swing --run-name s4_t3b_ci_swing --results-dir _mac/results --per-tick
+servers10_light__s5_t1_no_wait       python -m scheduler.run --scenario servers10_light --run-name s5_t1_no_wait --start-at-arrival --no-planner-dpf --results-dir _mac/results --per-tick
+servers10__s5_t1_no_wait             python -m scheduler.run --scenario servers10 --run-name s5_t1_no_wait --start-at-arrival --no-planner-dpf --results-dir _mac/results --per-tick
+servers10_heavy__s5_t1_no_wait       python -m scheduler.run --scenario servers10_heavy --run-name s5_t1_no_wait --start-at-arrival --no-planner-dpf --results-dir _mac/results --per-tick
+servers10_light__s5_t2_no_dpf        python -m scheduler.run --scenario servers10_light --run-name s5_t2_no_dpf --no-planner-dpf --results-dir _mac/results --per-tick
+servers10__s5_t2_no_dpf              python -m scheduler.run --scenario servers10 --run-name s5_t2_no_dpf --no-planner-dpf --results-dir _mac/results --per-tick
+servers10_heavy__s5_t2_no_dpf        python -m scheduler.run --scenario servers10_heavy --run-name s5_t2_no_dpf --no-planner-dpf --results-dir _mac/results --per-tick

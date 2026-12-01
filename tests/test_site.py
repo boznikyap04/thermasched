@@ -53,8 +53,8 @@ def test_overview():
     assert any("Not run in this release: 2 servers (every load level)" in c.value for c in at.caption)
     grid = at.dataframe[0].value.set_index("Test")
     assert grid["2 · heavy"].isin(["–", "n/a"]).all()
-    # a configuration in the release: "·" (not run yet) exactly where a test has no run, as
-    # for 6.5 on 10 servers; every test of 6.1 to 6.4 has its run on the heavy day
+    # a configuration in the release: "·" (not run yet) exactly where a test has no run;
+    # every test of 6.1 to 6.5 has its run on the heavy day
     from dashboard.views import chapter6
     assert chapter6.base_row() == BASE_ROW
     assert len(grid) == len(ex.TESTS)           # the Base once: Model C is no row of its own
@@ -67,8 +67,7 @@ def test_overview():
             for fleet in ("servers10", "servers6"):
                 cell = grid.loc[row, f"{fleet.removeprefix('servers')} · heavy"]
                 assert (cell == "·") == (not _has_run(f"{fleet}_heavy", tid)), (row, fleet)
-                # 6.5 has no runs on 10 servers
-                assert section.key == "6.5" or cell != "·", (row, fleet)
+                assert cell != "·", (row, fleet)
     # stuck runs say at which tick, and why, in the grid and in a note
     assert grid.loc["6.4 · Test 2 · Moves chosen without temperature", "6 · heavy"] == \
         "⛔ stuck at tick 138, no schedule in cap"
@@ -80,8 +79,14 @@ def test_overview():
         .startswith("⏱ 9 at cap")
     assert grid.loc["6.5 · Model A · Starts on arrival, planner without slowdown", "6 · heavy"] == \
         "✅ every tick"
+    assert grid.loc["6.5 · Model A · Starts on arrival, planner without slowdown", "10 · heavy"] \
+        == "✅ every tick"
+    assert grid.loc["6.5 · Model B · Flexible starts, planner without slowdown", "10 · heavy"] \
+        == "⛔ stuck at tick 205, no valid schedule"
     note = next(i.value for i in at.info if "Stuck runs" in i.value)
-    assert "2 on 10 servers · heavy day, 1 on 6 servers · heavy day" in note
+    assert ("1 on 10 servers · normal day, 3 on 10 servers · heavy day, "
+            "1 on 6 servers · heavy day") in note
+    assert "10 servers · normal day 6.5 Model B (tick 257) has no valid schedule" in note
     assert "10 servers · heavy day 6.4 Test 1 (tick 71) has no valid schedule (deadlines" in note
 
 

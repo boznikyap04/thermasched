@@ -1,0 +1,14 @@
+0 of 6 runs done; 6 to run, one at a time.
+[1/6] servers10_light__s5_t1_no_wait
+    done, 20 min; log logs/runs/v1.7.0/servers10_light__s5_t1_no_wait.log
+[2/6] servers10_light__s5_t2_no_dpf
+    done, 18 min; log logs/runs/v1.7.0/servers10_light__s5_t2_no_dpf.log
+[3/6] servers10__s5_t1_no_wait
+    done, 17 min; log logs/runs/v1.7.0/servers10__s5_t1_no_wait.log
+[4/6] servers10__s5_t2_no_dpf
+    stuck at a tick (a result), 28 min; log logs/runs/v1.7.0/servers10__s5_t2_no_dpf.log
+[5/6] servers10_heavy__s5_t1_no_wait
+    done, 16 min; log logs/runs/v1.7.0/servers10_heavy__s5_t1_no_wait.log
+[6/6] servers10_heavy__s5_t2_no_dpf
+    stuck at a tick (a result), 63 min; log logs/runs/v1.7.0/servers10_heavy__s5_t2_no_dpf.log
+Every run is done. Next: uv run python tools/macbook_rerun.py --install

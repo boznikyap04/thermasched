@@ -10,8 +10,9 @@
 
 The list is ``logs/runs/v1.7.0/runlist.txt`` (from tools/runlist.py): the timing run first
 (6 servers, normal day, Base), then every other 6-server run (sections 6.1 to 6.5, light,
-normal and heavy day), then the 10-server runs of 6.1 to 6.4: 84 runs. One run per line, its
-id and its command; a line can be removed or added by hand.
+normal and heavy day), then the 10-server runs of 6.1 to 6.4: 84 runs, then the six 6.5 runs
+on 10 servers (issue #2): 90. One run per line, its id and its command; a line can be removed
+or added by hand.
 
 Each run is solved with the project's Python (``uv run``, 3.12.13), under ``caffeinate -is``
 so the Mac stays awake, with the per-tick settings of every Chapter 6 run (60 s per tick,
@@ -49,11 +50,11 @@ PYTHON = (3, 12, 13)                    # decision M2: the project's Python, via
 
 
 def release_runs() -> list[dict]:
-    """The 84 runs in batch order: the timing run, the 6-server runs (6.1 to 6.5), the
-    10-server runs (6.1 to 6.4; the 10-server fleet has no 6.5 runs)."""
+    """The 90 runs in batch order: the timing run, the 6-server runs (6.1 to 6.5), the
+    10-server runs (6.1 to 6.4, then the six of 6.5, added after the first 84)."""
     common = dict(results_dir=RESULTS_DIR, wall_time_limit_s=None)
     six = runlist.runs("servers6", **common)
-    ten = runlist.runs("servers10", sections=("6.1", "6.2", "6.3", "6.4"), **common)
+    ten = runlist.runs("servers10", **common)
     timing = [r for r in six if r["id"] == TIMING_RUN]
     return timing + [r for r in six if r["id"] != TIMING_RUN] + ten
 
