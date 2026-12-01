@@ -1,5 +1,5 @@
 """One page per Chapter 6 scenario (6.1-6.5): the Base next to its tests for the configuration
-picked at the top (10, 6 or 2 servers, on a light, normal or heavy day), with what the scenario
+picked at the top (10 or 6 servers, on a light, normal or heavy day), with what the scenario
 measures, per-server figures and moved workloads; or one measure across the server counts on
 one load level, or across the load levels of one server count."""
 
@@ -310,7 +310,7 @@ def _across(table: pd.DataFrame, section: ex.Section, scope: state.Scope) -> Non
         by, header, what = "servers", "Servers", f"server_counts_{level.key}"
         st.caption(f"{level.label}: {level.description}.")
     else:
-        fleet = ex.FLEETS[scope.fleet]
+        fleet = data.FLEETS[scope.fleet]
         rows = table[(table["section"] == section.key) & (table["servers"] == fleet.size_label)]
         by, header, what = "level", "Load level", f"levels_{fleet.fleet_key}"
         st.caption(f"{fleet.size_label}: {data.fleet_text(fleet)}. Each day's workloads are "

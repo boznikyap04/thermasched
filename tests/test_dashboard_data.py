@@ -428,7 +428,8 @@ def test_chapter6_table_rows_and_columns():
     from scheduler import experiments as ex
     table = data.chapter6_table(RUNS)
     per_config = sum(len(s.tests) for s in ex.SECTIONS)
-    assert len(table) == per_config * len(ex.CONFIGURATIONS)
+    assert len(table) == per_config * len(data.CONFIGURATIONS)
+    assert set(table["servers"]) == {"10 servers", "6 servers"}     # no 2-server fleet
     assert list(table.columns) == list(data.CHAPTER6_COLUMNS)
     ten = table[table["configuration"] == "10 servers · normal day"]
     assert (ten["servers"] == "10 servers").all() and (ten["level"] == "Normal day").all()
@@ -453,12 +454,6 @@ def test_chapter6_table_rows_and_columns():
     # stuck at tick 152 (no schedule within the cap): a run with no optimized schedule
     assert status["10 servers · heavy day", "6.4", "Test 2"] == "no_solution"
     assert status["10 servers · heavy day", "6.4", "Test 1"] == "infeasible"    # stuck, tick 71
-    # no run of the configuration at all: not run in this release
-    assert status["2 servers · normal day", "6.1", "Test 1"] == data.NOT_IN_RELEASE
-    # 6.2's Base is the shared Base; its tests need a cold plate, which 2 servers lack
-    assert status["2 servers · normal day", "6.2", "Base"] == data.NOT_IN_RELEASE
-    assert status["2 servers · normal day", "6.2", "Test 1"] == data.NOT_APPLICABLE
-    assert status["2 servers · heavy day", "6.1", "Base"] == data.NOT_IN_RELEASE
 
 
 @needs_site_runs
@@ -557,7 +552,7 @@ def test_chapter6_uses_the_newest_matching_run(tmp_path):
 @needs_site_runs
 def test_config_runs():
     groups = data.config_runs(RUNS)
-    # the 2-server fleet is not run in this release
+    # the site's two fleets, each on a light, normal and heavy day
     assert list(groups) == ["servers10_light", "servers10", "servers10_heavy",
                             "servers6_light", "servers6", "servers6_heavy"]
     every = [r.key for refs in groups.values() for r in refs]
@@ -734,14 +729,16 @@ def test_stuck_run_in_the_chapter6_table():
 
 def test_a_configuration_without_runs_is_not_run_in_this_release():
     from scheduler import experiments as ex
-    cat = data.catalogue(RUNS)
+    runs = [r for r in RUNS if r.scenario != "servers10_heavy"]
+    cat = data.catalogue(runs)
     in_release = data.configs_with_runs(cat)
-    assert "servers2_heavy" not in in_release and "servers10_heavy" in in_release
+    assert "servers10_heavy" not in in_release and "servers6_heavy" in in_release
     base = ex.TEST_BY_ID["base"]
-    heavy2 = ex.configuration("servers2", "heavy")
-    assert data.cell_status(heavy2, base, None, in_release=False) == data.NOT_IN_RELEASE
-    assert data.cell_status(heavy2, base, None) == data.NOT_RUN_YET
-    table = data.chapter6_table(RUNS, configs=["servers2_heavy"])
+    heavy10 = ex.configuration("servers10", "heavy")
+    assert data.cell_status(heavy10, base, None, in_release=False) == data.NOT_IN_RELEASE
+    assert data.cell_status(heavy10, base, None) == data.NOT_RUN_YET
+    table = data.chapter6_table(runs, configs=["servers10_heavy"])
+    assert len(table)
     assert not data.has_result(table).any()
     assert set(table["status"]) <= {data.NOT_IN_RELEASE, data.NOT_APPLICABLE}
 

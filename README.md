@@ -42,7 +42,7 @@ The shipped scenarios are the six-server fleet (2 / 2 / 2 servers by tier) and t
 fleet (3 / 4 / 3) on a light, normal and heavy day: **`servers6_light`**, **`servers6`**,
 **`servers6_heavy`** and **`servers10_light`**, **`servers10`**, **`servers10_heavy`**, with
 peak demand at 30, 60 and 85 % of the fleet's cores or memory, whichever fills first. Zones
-alternate 1, 2, 1, ... in server order. The 2-server fleet is added when it is run.
+alternate 1, 2, 1, ... in server order.
 
 The inputs come from two sources. **UniMelb** server telemetry (Zenodo 10069402) supplies
 the server parameters (power, CPU temperature, cores and memory) from its two datasets of the

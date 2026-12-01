@@ -1010,8 +1010,11 @@ def compare_runs(runs: list[RunRef]) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 
 # The configurations, tests and sections live in scheduler/experiments.py, shared with the
-# solver and the batch notebook. A run is matched to a test by its settings.
-CONFIGURATIONS = ex.CONFIGURATIONS
+# solver and the batch notebook. A run is matched to a test by its settings. The site shows
+# the 10- and 6-server fleets; the 2-server fleet was dropped from it
+# (docs/adr/0003-site-drops-the-2-server-fleet.md).
+FLEETS = {k: ex.FLEETS[k] for k in ("servers10", "servers6")}
+CONFIGURATIONS = tuple(c for c in ex.CONFIGURATIONS if c.fleet_key in FLEETS)
 SECTIONS = ex.SECTIONS
 OTHER = "other"                 # runs of no configuration (another scenario, an archive)
 NOT_RUN_YET = "not run yet"
@@ -1114,7 +1117,7 @@ def config_runs(runs: list[RunRef], infos: dict[str, RunInfo] | None = None
                        and r not in used), key=lambda r: r.name)
         if used or rest:
             out[config.key] = used + rest
-    other = [r for r in runs if infos[r.key].config is None]
+    other = [r for r in runs if infos[r.key].config not in CONFIGURATIONS]
     if other:
         out[OTHER] = other
     return out

@@ -14,6 +14,19 @@ run.
   section 4 shows which scenarios differ from before), then solve again. The site warns when
   a run was solved on a different scenario build than the one it holds.
 
+## Unreleased
+
+**Re-run:** nothing. Only the site and the documentation changed; every run stays valid.
+
+- **The site has two fleets, 10 and 6 servers.** The 2-server fleet (`servers2`,
+  `servers2_light`, `servers2_heavy`), added in 1.5.0 and never run, is off the site
+  (`docs/adr/0003-site-drops-the-2-server-fleet.md`). Each scenario page's picker offers
+  **10 servers**, **6 servers** and *Across server counts*; the Chapter 6 *Overview* no
+  longer lists 2 servers as not run. An old link with `?config=servers2` opens on the first
+  fleet with runs.
+- `scheduler/experiments.py` and the scenarios keep the 2-server fleet; the notebooks carry
+  the site's new copy of `dashboard/`.
+
 ## 1.7.0 (2026-12-01)
 
 **Re-run:** nothing. The notebooks and the model are those of 1.6.0; this release replaces

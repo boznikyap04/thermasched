@@ -113,7 +113,7 @@ def render() -> None:
                    "cap with the best plan found, or runs longer while it has no schedule.")
 
     st.subheader("Every test")
-    order = [c.label for c in ex.CONFIGURATIONS]
+    order = [c.label for c in data.CONFIGURATIONS]
     every = runs.sort_values("configuration", key=lambda c: c.map(order.index), kind="stable")
     state.chart(charts.outcome_points(every, "configuration", "solve_min", "fleet", pal,
                                       x_title="Configuration", y_title=SOLVE, height=380),

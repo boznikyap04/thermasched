@@ -213,18 +213,18 @@ def _counts(cat) -> tuple[int, int]:
     ones and the configurations it does not run)."""
     in_release = data.configs_with_runs(cat)
     cells = [(config, test, cat[(config.key, test.id)][0])
-             for config in ex.CONFIGURATIONS for test in ex.TESTS]
+             for config in data.CONFIGURATIONS for test in ex.TESTS]
     todo = [c for c in cells if ex.applicable(c[1], c[0]) and c[0].key in in_release]
     return sum(used is not None for _, _, used in todo), len(todo)
 
 
 def _not_in_release(cat) -> str:
-    """'10 servers · heavy day, 2 servers (every load level)': the configurations without a
+    """'10 servers · heavy day, 6 servers (every load level)': the configurations without a
     run in this release."""
     in_release = data.configs_with_runs(cat)
     out = []
-    for fleet in ex.FLEETS.values():
-        missing = [c for c in ex.CONFIGURATIONS
+    for fleet in data.FLEETS.values():
+        missing = [c for c in data.CONFIGURATIONS
                    if c.fleet_key == fleet.fleet_key and c.key not in in_release]
         if len(missing) == len(ex.LEVELS):
             out.append(f"{fleet.size_label} (every load level)")
@@ -242,7 +242,7 @@ def render() -> None:
     st.caption(
         f"Every configuration goes through the tests of the Chapter 6 scenarios "
         f"({ex.SECTIONS[0].key} to {ex.SECTIONS[-1].key}). A "
-        f"configuration is a server count (10, 6 or 2 servers) on a load level: "
+        f"configuration is a server count (10 or 6 servers) on a load level: "
         + ", ".join(f"a {lv.label.lower()} ({lv.target:.0%})" for lv in ex.LEVELS)
         + ", the share of the fleet's cores or memory, whichever fills first, that the day's "
         f"workloads reach at their peak. **{done} of {total} runs are on the site**"
@@ -271,7 +271,7 @@ def render() -> None:
     st.subheader("All results")
     with st.container(horizontal=True, gap="medium", vertical_alignment="bottom"):
         with_runs = list(dict.fromkeys(table.loc[data.has_result(table), "configuration"]))
-        picked = st.multiselect("Configurations", [c.label for c in ex.CONFIGURATIONS],
+        picked = st.multiselect("Configurations", [c.label for c in data.CONFIGURATIONS],
                                 default=with_runs, key="ch6_configs", width=520)
         changes = st.toggle("Change against each section's Base (%)", key="ch6_changes",
                             help="Each result against the Base of its configuration and "
