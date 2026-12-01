@@ -53,12 +53,14 @@ def render() -> None:
         return
     runs["fleet"] = runs["servers"].map(_fleet_label)
     st.caption(
-        "Every run re-plans at each 5-minute period with a 60 s cap per tick and a 0.1 % gap. "
-        "These charts read the runs on the site, so they need no runs of their own. "
+        "Every run re-plans at each 5-minute period, to a 0.1 % gap. Each tick's solve stops "
+        "at 60 s (the solver may overrun by a few seconds) with the best schedule found by "
+        "then; a tick that has found no schedule at all by 60 s is solved again, up to 300 s "
+        "in all, so a few ticks take well over 60 s. These charts read the runs on the site, so they need no runs of their own. "
         f"**{len(runs)} runs.** Machines: {_machines(runs)}. Runtimes compare fairly only "
         "between runs made on the same machine. Markers: circle, every tick reached the gap; "
-        "diamond, some ticks hit the cap; cross, stuck before the end of the day (its times "
-        "stop at the stuck tick).")
+        "diamond, some ticks stopped at the 60 s cap; cross, stuck before the end of the day "
+        "(its times stop at the stuck tick).")
     pal = state.pal()
     base = runs[runs["test_id"] == "base"]
 
@@ -110,7 +112,9 @@ def render() -> None:
                                           y_title="Solve time per tick (s)"),
                     key="scale-ticks")
         st.caption("The Base's average and longest solve per tick. A tick stops at the 60 s "
-                   "cap with the best plan found, or runs longer while it has no schedule.")
+                   "cap with the best schedule found by then, sometimes a few seconds late. A "
+                   "tick with no schedule at 60 s is solved again, up to 300 s in all, which "
+                   "is why a longest tick can be well over 60 s.")
 
     st.subheader("Every test")
     order = [c.label for c in ex.CONFIGURATIONS]
