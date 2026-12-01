@@ -14,6 +14,23 @@ run.
   section 4 shows which scenarios differ from before), then solve again. The site warns when
   a run was solved on a different scenario build than the one it holds.
 
+## 1.7.1 (2026-12-01)
+
+**Re-run:** nothing. The notebooks and the model are those of 1.7.0; this release adds six
+runs and changes text on the site.
+
+- **6.5 on 10 servers has its runs:** Model A and Model B on the light, normal and heavy day,
+  on the same MacBook with the 1.7.0 settings, one at a time, about 2 h 40 min (six more
+  lines in `logs/runs/v1.7.0/runlist.txt`). Model A finished on every day (carbon −12.8,
+  −12.7, −12.3 % against the baseline; the Base −12.9, −13.3, −13.0 %). Model B finished on
+  the light day (−12.7 %) and is stuck on the normal day at tick 257 and on the heavy day at
+  tick 205, with no valid schedule: running workloads ran slower than its planner, which
+  takes no slowdown, expected, and no longer fit before their deadlines. Every check passed.
+  The site now has 90 runs, 85 finished and 5 stuck.
+- **6.7 says what the per-tick cap is:** each tick's solve stops at 60 s (the solver may
+  overrun by a few seconds) with the best schedule found; a tick with no schedule by then is
+  solved again, up to 300 s in all, which is why some ticks take well over 60 s.
+
 ## 1.7.0 (2026-12-01)
 
 **Re-run:** nothing. The notebooks and the model are those of 1.6.0; this release replaces

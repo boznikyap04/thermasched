@@ -1,0 +1,255 @@
+
+=== 2026-12-01 17:57:44 started
+tick 1/288: optimal, 7.13 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 2/288: optimal, 7.33 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 3/288: optimal, 7.05 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 4/288: optimal, 6.30 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 5/288: optimal, 7.94 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 6/288: optimal, 7.74 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 7/288: optimal, 6.43 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 8/288: optimal, 5.88 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 9/288: optimal, 6.16 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 10/288: optimal, 8.04 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 11/288: optimal, 6.59 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 12/288: optimal, 6.89 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 13/288: optimal, 5.76 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 14/288: optimal, 7.27 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 15/288: optimal, 4.79 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 16/288: optimal, 6.73 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 17/288: optimal, 6.98 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 18/288: optimal, 6.09 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 19/288: optimal, 4.85 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 20/288: optimal, 6.36 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 21/288: optimal, 6.19 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 22/288: optimal, 6.32 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 23/288: optimal, 7.44 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 24/288: optimal, 6.38 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 25/288: optimal, 7.75 s, gap 0.00%, 0 waiting, 0 started, 0 running
+tick 26/288: optimal, 7.35 s, gap 0.02%, 2 waiting, 2 started, 2 running
+tick 27/288: optimal, 5.37 s, gap 0.00%, 1 waiting, 1 started, 3 running
+tick 28/288: optimal, 7.24 s, gap 0.00%, 3 waiting, 3 started, 6 running
+tick 29/288: optimal, 7.14 s, gap 0.01%, 2 waiting, 2 started, 8 running
+tick 30/288: optimal, 6.26 s, gap 0.06%, 8 waiting, 8 started, 16 running
+tick 31/288: optimal, 5.18 s, gap 0.01%, 5 waiting, 5 started, 21 running
+tick 32/288: optimal, 5.92 s, gap 0.00%, 2 waiting, 2 started, 21 running
+tick 33/288: optimal, 6.66 s, gap 0.04%, 2 waiting, 2 started, 21 running
+tick 34/288: optimal, 6.23 s, gap 0.00%, 0 waiting, 0 started, 21 running
+tick 35/288: optimal, 6.58 s, gap 0.00%, 4 waiting, 4 started, 23 running
+tick 36/288: optimal, 6.82 s, gap 0.00%, 0 waiting, 0 started, 23 running
+tick 37/288: optimal, 15.23 s, gap 0.00%, 2 waiting, 2 started, 25 running
+tick 38/288: optimal, 6.77 s, gap 0.03%, 4 waiting, 4 started, 28 running
+tick 39/288: optimal, 5.56 s, gap 0.04%, 5 waiting, 5 started, 31 running
+tick 40/288: optimal, 6.88 s, gap 0.00%, 2 waiting, 2 started, 29 running
+tick 41/288: optimal, 15.42 s, gap 0.00%, 5 waiting, 3 started, 29 running
+tick 42/288: optimal, 6.31 s, gap 0.07%, 12 waiting, 10 started, 37 running
+tick 43/288: optimal, 6.09 s, gap 0.03%, 6 waiting, 4 started, 40 running
+tick 44/288: optimal, 6.43 s, gap 0.08%, 8 waiting, 6 started, 45 running
+tick 45/288: optimal, 7.53 s, gap 0.00%, 2 waiting, 0 started, 41 running
+tick 46/288: optimal, 5.94 s, gap 0.02%, 6 waiting, 4 started, 43 running
+tick 47/288: optimal, 5.82 s, gap 0.03%, 6 waiting, 4 started, 45 running
+tick 48/288: optimal, 6.06 s, gap 0.05%, 8 waiting, 6 started, 50 running
+tick 49/288: optimal, 7.38 s, gap 0.10%, 8 waiting, 6 started, 54 running
+tick 50/288: optimal, 6.59 s, gap 0.05%, 7 waiting, 5 started, 58 running
+tick 51/288: optimal, 5.41 s, gap 0.02%, 4 waiting, 2 started, 56 running
+tick 52/288: optimal, 13.33 s, gap 0.00%, 12 waiting, 3 started, 58 running
+tick 53/288: optimal, 5.65 s, gap 0.01%, 12 waiting, 3 started, 54 running
+tick 54/288: optimal, 5.46 s, gap 0.02%, 16 waiting, 8 started, 60 running
+tick 55/288: optimal, 5.70 s, gap 0.07%, 12 waiting, 6 started, 62 running
+tick 56/288: optimal, 15.94 s, gap 0.00%, 12 waiting, 3 started, 65 running
+tick 57/288: optimal, 11.10 s, gap 0.00%, 13 waiting, 5 started, 69 running
+tick 58/288: optimal, 6.80 s, gap 0.09%, 15 waiting, 7 started, 73 running
+tick 59/288: optimal, 6.60 s, gap 0.03%, 11 waiting, 5 started, 76 running
+tick 60/288: optimal, 6.50 s, gap 0.03%, 8 waiting, 2 started, 78 running
+tick 61/288: optimal, 5.51 s, gap 0.08%, 15 waiting, 9 started, 85 running
+tick 62/288: optimal, 6.59 s, gap 0.00%, 8 waiting, 2 started, 85 running
+tick 63/288: optimal, 5.61 s, gap 0.00%, 6 waiting, 0 started, 81 running
+tick 64/288: optimal, 4.78 s, gap 0.00%, 9 waiting, 5 started, 83 running
+tick 65/288: optimal, 6.38 s, gap 0.03%, 8 waiting, 4 started, 85 running
+tick 66/288: optimal, 13.11 s, gap 0.00%, 11 waiting, 2 started, 83 running
+tick 67/288: optimal, 15.92 s, gap 0.00%, 14 waiting, 4 started, 83 running
+tick 68/288: optimal, 7.49 s, gap 0.10%, 20 waiting, 12 started, 90 running
+tick 69/288: optimal, 6.42 s, gap 0.01%, 12 waiting, 5 started, 92 running
+tick 70/288: optimal, 18.73 s, gap 0.00%, 15 waiting, 5 started, 94 running
+tick 71/288: optimal, 6.68 s, gap 0.07%, 16 waiting, 7 started, 101 running
+tick 72/288: optimal, 6.15 s, gap 0.01%, 13 waiting, 4 started, 103 running
+tick 73/288: optimal, 5.60 s, gap 0.00%, 9 waiting, 2 started, 103 running
+tick 74/288: optimal, 6.00 s, gap 0.00%, 7 waiting, 1 started, 100 running
+tick 75/288: optimal, 5.97 s, gap 0.05%, 10 waiting, 4 started, 100 running
+tick 76/288: optimal, 5.31 s, gap 0.01%, 10 waiting, 4 started, 97 running
+tick 77/288: optimal, 5.22 s, gap 0.01%, 10 waiting, 5 started, 97 running
+tick 78/288: optimal, 5.54 s, gap 0.00%, 5 waiting, 0 started, 91 running
+tick 79/288: optimal, 5.37 s, gap 0.01%, 10 waiting, 5 started, 93 running
+tick 80/288: optimal, 5.33 s, gap 0.00%, 5 waiting, 0 started, 86 running
+tick 81/288: optimal, 5.49 s, gap 0.00%, 7 waiting, 3 started, 87 running
+tick 82/288: optimal, 5.41 s, gap 0.01%, 9 waiting, 5 started, 90 running
+tick 83/288: optimal, 4.67 s, gap 0.01%, 6 waiting, 2 started, 87 running
+tick 84/288: optimal, 4.90 s, gap 0.00%, 4 waiting, 0 started, 83 running
+tick 85/288: optimal, 10.03 s, gap 0.00%, 9 waiting, 1 started, 82 running
+tick 86/288: optimal, 4.94 s, gap 0.04%, 11 waiting, 4 started, 84 running
+tick 87/288: optimal, 5.10 s, gap 0.03%, 9 waiting, 2 started, 85 running
+tick 88/288: optimal, 5.09 s, gap 0.01%, 9 waiting, 2 started, 87 running
+tick 89/288: optimal, 13.18 s, gap 0.00%, 9 waiting, 2 started, 82 running
+tick 90/288: optimal, 6.17 s, gap 0.02%, 13 waiting, 8 started, 87 running
+tick 91/288: optimal, 4.51 s, gap 0.01%, 7 waiting, 2 started, 87 running
+tick 92/288: optimal, 5.38 s, gap 0.00%, 7 waiting, 2 started, 88 running
+tick 93/288: optimal, 14.21 s, gap 0.00%, 7 waiting, 0 started, 87 running
+tick 94/288: optimal, 4.35 s, gap 0.01%, 9 waiting, 2 started, 88 running
+tick 95/288: optimal, 4.81 s, gap 0.00%, 7 waiting, 0 started, 84 running
+tick 96/288: optimal, 6.72 s, gap 0.04%, 15 waiting, 8 started, 87 running
+tick 97/288: optimal, 4.34 s, gap 0.01%, 11 waiting, 4 started, 90 running
+tick 98/288: optimal, 5.12 s, gap 0.01%, 9 waiting, 2 started, 88 running
+tick 99/288: optimal, 5.04 s, gap 0.04%, 13 waiting, 7 started, 94 running
+tick 100/288: optimal, 16.46 s, gap 0.00%, 14 waiting, 2 started, 93 running
+tick 101/288: optimal, 7.03 s, gap 0.06%, 25 waiting, 16 started, 108 running
+tick 102/288: optimal, 17.52 s, gap 0.00%, 15 waiting, 2 started, 110 running
+tick 103/288: optimal, 7.16 s, gap 0.02%, 21 waiting, 8 started, 115 running
+tick 104/288: optimal, 22.18 s, gap 0.00%, 19 waiting, 0 started, 109 running
+tick 105/288: optimal, 11.53 s, gap 0.04%, 22 waiting, 3 started, 106 running
+tick 106/288: optimal, 31.50 s, gap 0.00%, 23 waiting, 2 started, 105 running
+tick 107/288: optimal, 27.03 s, gap 0.00%, 31 waiting, 3 started, 108 running
+tick 108/288: optimal, 13.53 s, gap 0.00%, 28 waiting, 1 started, 107 running
+tick 109/288: optimal, 53.79 s, gap 0.00%, 37 waiting, 2 started, 102 running
+tick 110/288: optimal, 37.52 s, gap 0.00%, 43 waiting, 3 started, 100 running
+tick 111/288: optimal, 39.95 s, gap 0.00%, 45 waiting, 2 started, 90 running
+tick 112/288: optimal, 43.21 s, gap 0.01%, 49 waiting, 1 started, 89 running
+tick 113/288: optimal, 9.16 s, gap 0.10%, 48 waiting, 1 started, 88 running
+tick 114/288: optimal, 41.86 s, gap 0.02%, 55 waiting, 6 started, 90 running
+tick 115/288: time_limit, 64.54 s, gap 0.01%, 54 waiting, 2 started, 92 running
+tick 116/288: optimal, 14.67 s, gap 0.02%, 54 waiting, 2 started, 92 running
+tick 117/288: optimal, 14.10 s, gap 0.05%, 59 waiting, 10 started, 91 running
+tick 118/288: time_limit, 64.75 s, gap 0.11%, 59 waiting, 12 started, 100 running
+tick 119/288: time_limit, 60.07 s, gap 0.01%, 62 waiting, 8 started, 104 running
+tick 120/288: time_limit, 64.13 s, gap 0.17%, 63 waiting, 11 started, 111 running
+tick 121/288: optimal, 13.54 s, gap 0.03%, 56 waiting, 4 started, 110 running
+tick 122/288: optimal, 12.58 s, gap 0.02%, 56 waiting, 7 started, 111 running
+tick 123/288: optimal, 14.08 s, gap 0.04%, 53 waiting, 4 started, 104 running
+tick 124/288: optimal, 47.94 s, gap 0.00%, 56 waiting, 1 started, 101 running
+tick 125/288: optimal, 47.90 s, gap 0.01%, 63 waiting, 1 started, 95 running
+tick 126/288: optimal, 14.02 s, gap 0.01%, 62 waiting, 1 started, 90 running
+tick 127/288: optimal, 13.98 s, gap 0.02%, 66 waiting, 5 started, 89 running
+tick 128/288: optimal, 55.00 s, gap 0.03%, 67 waiting, 1 started, 85 running
+tick 129/288: optimal, 12.53 s, gap 0.06%, 70 waiting, 4 started, 87 running
+tick 130/288: optimal, 59.74 s, gap 0.03%, 71 waiting, 4 started, 88 running
+tick 131/288: optimal, 137.50 s, gap 0.03%, 77 waiting, 2 started, 89 running
+tick 132/288: optimal, 12.24 s, gap 0.04%, 79 waiting, 4 started, 88 running
+tick 133/288: time_limit, 64.20 s, gap 0.14%, 81 waiting, 8 started, 89 running
+tick 134/288: optimal, 14.22 s, gap 0.03%, 76 waiting, 3 started, 90 running
+tick 135/288: optimal, 14.11 s, gap 0.03%, 73 waiting, 1 started, 89 running
+tick 136/288: optimal, 13.93 s, gap 0.03%, 74 waiting, 4 started, 88 running
+tick 137/288: optimal, 154.20 s, gap 0.06%, 78 waiting, 1 started, 80 running
+tick 138/288: time_limit, 64.68 s, gap 0.14%, 85 waiting, 8 started, 85 running
+tick 139/288: optimal, 280.06 s, gap 0.06%, 84 waiting, 0 started, 81 running
+tick 140/288: time_limit, 64.18 s, gap 0.13%, 89 waiting, 8 started, 85 running
+tick 141/288: optimal, 14.86 s, gap 0.08%, 87 waiting, 7 started, 87 running
+tick 142/288: time_limit, 65.00 s, gap 0.12%, 82 waiting, 2 started, 87 running
+tick 143/288: optimal, 13.31 s, gap 0.07%, 82 waiting, 2 started, 84 running
+tick 144/288: time_limit, 60.04 s, gap 0.08%, 82 waiting, 0 started, 82 running
+tick 145/288: time_limit, 64.69 s, gap 0.12%, 85 waiting, 3 started, 79 running
+tick 146/288: optimal, 11.91 s, gap 0.09%, 82 waiting, 0 started, 70 running
+tick 147/288: optimal, 9.87 s, gap 0.09%, 82 waiting, 5 started, 72 running
+tick 148/288: time_limit, 64.08 s, gap 0.10%, 79 waiting, 2 started, 74 running
+tick 149/288: time_limit, 63.52 s, gap 0.48%, 79 waiting, 2 started, 73 running
+tick 150/288: optimal, 6.65 s, gap 0.09%, 77 waiting, 2 started, 71 running
+tick 151/288: optimal, 46.83 s, gap 0.05%, 78 waiting, 0 started, 68 running
+tick 152/288: time_limit, 300.04 s, gap 0.11%, 85 waiting, 2 started, 67 running
+tick 153/288: time_limit, 62.86 s, gap 0.08%, 85 waiting, 3 started, 66 running
+tick 154/288: time_limit, 62.40 s, gap 0.20%, 84 waiting, 2 started, 66 running
+tick 155/288: optimal, 21.13 s, gap 0.08%, 82 waiting, 0 started, 64 running
+tick 156/288: optimal, 10.12 s, gap 0.08%, 82 waiting, 2 started, 63 running
+tick 157/288: optimal, 20.57 s, gap 0.09%, 81 waiting, 7 started, 63 running
+tick 158/288: optimal, 12.13 s, gap 0.08%, 74 waiting, 1 started, 62 running
+tick 159/288: optimal, 12.42 s, gap 0.08%, 73 waiting, 2 started, 62 running
+tick 160/288: optimal, 18.93 s, gap 0.08%, 71 waiting, 2 started, 60 running
+tick 161/288: optimal, 12.88 s, gap 0.09%, 69 waiting, 1 started, 59 running
+tick 162/288: optimal, 17.52 s, gap 0.09%, 70 waiting, 4 started, 63 running
+tick 163/288: optimal, 13.92 s, gap 0.10%, 68 waiting, 3 started, 65 running
+tick 164/288: optimal, 4.55 s, gap 0.09%, 67 waiting, 2 started, 66 running
+tick 165/288: optimal, 4.52 s, gap 0.08%, 65 waiting, 1 started, 64 running
+tick 166/288: optimal, 5.23 s, gap 0.09%, 66 waiting, 4 started, 64 running
+tick 167/288: optimal, 4.44 s, gap 0.08%, 62 waiting, 0 started, 64 running
+tick 168/288: optimal, 5.05 s, gap 0.08%, 62 waiting, 0 started, 64 running
+tick 169/288: time_limit, 62.02 s, gap 0.32%, 68 waiting, 7 started, 66 running
+tick 170/288: optimal, 3.88 s, gap 0.08%, 61 waiting, 1 started, 66 running
+tick 171/288: time_limit, 61.70 s, gap 0.32%, 62 waiting, 2 started, 67 running
+tick 172/288: optimal, 4.16 s, gap 0.08%, 60 waiting, 0 started, 67 running
+tick 173/288: optimal, 3.90 s, gap 0.08%, 60 waiting, 3 started, 69 running
+tick 174/288: optimal, 4.51 s, gap 0.07%, 57 waiting, 2 started, 66 running
+tick 175/288: optimal, 3.58 s, gap 0.06%, 55 waiting, 0 started, 66 running
+tick 176/288: optimal, 3.82 s, gap 0.06%, 55 waiting, 1 started, 66 running
+tick 177/288: optimal, 2.63 s, gap 0.06%, 54 waiting, 0 started, 66 running
+tick 178/288: optimal, 19.88 s, gap 0.01%, 55 waiting, 2 started, 64 running
+tick 179/288: optimal, 5.15 s, gap 0.06%, 57 waiting, 4 started, 68 running
+tick 180/288: optimal, 3.39 s, gap 0.06%, 55 waiting, 2 started, 69 running
+tick 181/288: optimal, 14.22 s, gap 0.01%, 55 waiting, 0 started, 67 running
+tick 182/288: optimal, 4.72 s, gap 0.08%, 61 waiting, 6 started, 71 running
+tick 183/288: optimal, 3.36 s, gap 0.01%, 55 waiting, 2 started, 73 running
+tick 184/288: optimal, 2.48 s, gap 0.01%, 53 waiting, 6 started, 76 running
+tick 185/288: optimal, 2.99 s, gap 0.01%, 47 waiting, 4 started, 79 running
+tick 186/288: optimal, 2.56 s, gap 0.01%, 43 waiting, 0 started, 77 running
+tick 187/288: optimal, 2.51 s, gap 0.01%, 43 waiting, 3 started, 78 running
+tick 188/288: optimal, 3.71 s, gap 0.10%, 44 waiting, 7 started, 82 running
+tick 189/288: optimal, 2.86 s, gap 0.01%, 37 waiting, 3 started, 85 running
+tick 190/288: optimal, 1.99 s, gap 0.01%, 34 waiting, 2 started, 87 running
+tick 191/288: optimal, 3.34 s, gap 0.01%, 32 waiting, 0 started, 87 running
+tick 192/288: optimal, 2.02 s, gap 0.01%, 32 waiting, 0 started, 87 running
+tick 193/288: optimal, 1.97 s, gap 0.01%, 32 waiting, 0 started, 87 running
+tick 194/288: optimal, 2.17 s, gap 0.06%, 34 waiting, 2 started, 87 running
+tick 195/288: optimal, 1.90 s, gap 0.01%, 32 waiting, 0 started, 87 running
+tick 196/288: optimal, 1.80 s, gap 0.01%, 32 waiting, 5 started, 91 running
+tick 197/288: optimal, 1.59 s, gap 0.01%, 27 waiting, 0 started, 90 running
+tick 198/288: optimal, 1.86 s, gap 0.00%, 27 waiting, 7 started, 95 running
+tick 199/288: optimal, 1.55 s, gap 0.00%, 20 waiting, 0 started, 95 running
+tick 200/288: optimal, 2.30 s, gap 0.00%, 20 waiting, 0 started, 93 running
+tick 201/288: optimal, 0.58 s, gap 0.10%, 20 waiting, 0 started, 93 running
+tick 202/288: optimal, 1.41 s, gap 0.02%, 22 waiting, 2 started, 95 running
+tick 203/288: optimal, 1.18 s, gap 0.00%, 20 waiting, 1 started, 96 running
+tick 204/288: optimal, 1.43 s, gap 0.00%, 19 waiting, 1 started, 97 running
+
+STUCK at tick 205: deadlines and allowed waiting (Eq. 27-28)
+Tick 205: no valid schedule. Limit: deadlines and allowed waiting (Eq. 27-28). running workload(s) [498, 499] have more work left than fits before their deadline: they ran slower (real DPF) than the planner, which takes DPF = 1, expected
+Scenario servers10_heavy: I=604 workloads, S=10 servers, Z=2 zones, T=288 periods of 300 s
+Run 's5_t2_no_dpf': baseline=least_loaded at 18.0 C, reassignment=free, placement=thermal_aware, supply_temp_mode=optimize, priority=on, thermal cap 80.0 C
+Made with ThermaSched 1.7.0 (command line, commit d55f177), scenario fingerprint 978117b32158
+Cold plates per server [0, 0, 0, 0, 0, 0, 0, 1, 1, 1] (servers.csv); flow settings [0.1, 0.15, 0.2, 0.25, 0.3] L/min; baseline fixed at 0.3 L/min, 20.0 C coolant
+
+Metric                                       Baseline  Optimized  Diff  Diff %
+-----------------------------------  ----------------  ---------  ----  ------
+Total carbon (kg)                               54.34          -     -       -
+Energy, IT (kWh)                                68.12          -     -       -
+Energy, CRAC (kWh)                              19.18          -     -       -
+Energy, cold plate (kWh)                     6.94e-05          -     -       -
+Heat removed by cold plates (kWh)               16.82          -     -       -
+Energy, fan (kWh)                                0.00          -     -       -
+Energy, total (kWh)                             87.30          -     -       -
+Workloads late                                      0          -     -       -
+Non-compliant workloads                             0          -     -       -
+Mean wait, time-sensitive (periods)              0.00          -     -       -
+Max wait, time-sensitive (periods)               0.00          -     -       -
+Mean wait, delay-tolerant (periods)              0.00          -     -       -
+Max wait, delay-tolerant (periods)               0.00          -     -       -
+Priority inversions                                 0          -     -       -
+Hottest server temperature (C)       66.69 (server 6)          -     -       -
+Mean server temperature (C)                     51.36          -     -       -
+Minimum headroom (C)                            23.31          -     -       -
+Mean headroom (C)                               38.64          -     -       -
+Server-periods above 75 C                           0          -     -       -
+Server-periods above thermal cap                    0          -     -       -
+Servers throttled (DPF < 1)                         0          -     -       -
+Workloads reassigned                                0          -     -       -
+Reassigned to another zone                          0          -     -       -
+Schedule valid (no limit broken)                 True          -              
+
+Solver: status=infeasible (stuck at tick 205: deadlines and allowed waiting (Eq. 27-28)), time=3721.7 s, gap=-, objective=- g, bound=- g
+        0 variables, 0 binaries, 0 constraints
+        note: Per-tick re-planning stopped at tick 205 of 288: no valid schedule. Limit: deadlines and allowed waiting (Eq. 27-28). running workload(s) [498, 499] have more work left than fits before their deadline: they ran slower (real DPF) than the planner, which takes DPF = 1, expected.
+Per-tick re-planning: 205 ticks, 187 optimal, 17 at the 60 s tick limit, slowest 300.0 s (tick 152); log in ticks.csv
+STUCK at tick 205: deadlines and allowed waiting (Eq. 27-28). running workload(s) [498, 499] have more work left than fits before their deadline: they ran slower (real DPF) than the planner, which takes DPF = 1, expected.
+
+NO VALID SCHEDULE WAS FOUND by the optimizer; only the baseline is shown.
+
+Note: Airflow and fan power are not modelled (fan power and airflow are zero). FLAGGED: cold-plate flow and coolant temperature carry almost no cost (pump power is at most about 1 mW per plate, and no equation charges energy for cooling the water), so the optimizer runs them wherever they remove the most heat. Where the 0.3 kW limit or the server's own heat is what limits removal, the reported flow and coolant values are arbitrary.
+
+Checks:
+  [PASS] least_loaded_reproduces_baseline_schedule_csv
+
+Results written to _mac/results/servers10_heavy/s5_t2_no_dpf/

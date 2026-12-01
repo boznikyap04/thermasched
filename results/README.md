@@ -38,8 +38,18 @@ whole-day results of earlier releases are in `archive/results_2026-10-25_whole_d
     waiting, server capacity or priority alone gives a schedule.
 - Against 1.5.x, carbon moves by 0.4 points at most for every run that finished in both.
   Five runs stuck in 1.5.x now finish (10 servers, heavy: 6.1 Test 1, 6.3 Test 3, 6.4 Test 3b;
-  6 servers, heavy: 6.3 Test 1, 6.5 Model B). The 10-server fleet has no 6.5 runs; the site
-  shows them as *not run yet*.
+  6 servers, heavy: 6.3 Test 1, 6.5 Model B).
+
+Then 6.5 on 10 servers (issue #2): 6 runs on the same MacBook with the same settings, one at a
+time, about 2 h 40 min (`logs/runs/v1.7.0/batch_sessions_7.out`): 4 finished and 2 are stuck;
+every check passed. 90 runs in all, 85 finished and 5 stuck.
+
+- Model A finished on every day, with no tick at the cap: carbon −12.8 % (light), −12.7 %
+  (normal), −12.3 % (heavy) against the baseline (the Base: −12.9, −13.3, −13.0 %).
+- Model B finished on the light day (−12.7 %) and is stuck on the normal day at tick 257 and
+  on the heavy day at tick 205, with no valid schedule: running workloads ran slower (real
+  slowdown) than the planner, which takes none, expected, and no longer fit before their
+  deadlines.
 
 **Stuck runs are results.** A per-tick run stops at the first tick it cannot plan and keeps
 `summary.json` (`per_tick.stuck` names the tick and the limit), `ticks.csv` and
