@@ -172,6 +172,8 @@ One period is 5 minutes. Scenarios built in `notebooks/solver.ipynb` (see
 | `--zone-map 1,1,1,2,2,2` | `servers.csv` | zone of each server in order, for S1 T1 (regrouped zones) |
 | `--carbon-file PATH` | `carbon.csv` | another carbon-intensity profile (columns `t`, `CI_t_g_per_kWh`), for S4 T3 |
 | `--ci-flat` | off | carbon intensity held at the scenario's mean, for S4 T3 |
+| `--horizon-h H` | the whole day | cut the day to its first H hours, same periods, for 6.7 Test 7d. A workload stays if it arrives in the shorter day and still has a period of slack with its deadline moved to the day's end when it fell later; the others are left out. Run name `_h<H>` |
+| `--repeat K` | `1` | which solve of the same inputs this is (6.7 solves each setup three times); never changes the solve. Run name `_r<K>` |
 | `--baseline-only` | off | skip the optimized run |
 | `--no-warm-start` | off | don't give the solver a starting schedule |
 | `--solver-log` | off | print the HiGHS log |
@@ -208,9 +210,9 @@ Each run folder contains:
 
 ## 5. Thesis scenarios (Ch. 6)
 
-The thesis scenarios are run switches, applied to the six- and ten-server fleets on each load
-level (`--scenario servers6_light`, `servers6`, `servers6_heavy`, and the same for
-`servers10`).
+The thesis scenarios are run switches, applied to the ten-, six- and two-server fleets on each
+load level (`--scenario servers6_light`, `servers6`, `servers6_heavy`, and the same for
+`servers10` and `servers2`).
 
 | Scenario | Command switches |
 |---|---|
@@ -219,6 +221,7 @@ level (`--scenario servers6_light`, `servers6`, `servers6_heavy`, and the same f
 | S3 | `--h-min <value>` |
 | S4 base / T1 / T2 / T3 | default / `--reassignment none` / `--thermal-blind` / `--ci-flat` or `--carbon-file <csv>` |
 | 6.5 Model A / Model B / Model C | `--start-at-arrival --no-planner-dpf` / `--no-planner-dpf`, per tick / none: Model C, the full model, is the shared base run, not a separate run |
+| 6.7 Test 7c / Test 7d | on `servers6`: `--zone-map 1,1,2,2,3,3` (three zones) or `--zone-map 1,2,3,4,5,6` (six); one zone is S1 T3, two the base / `--horizon-h 6`, `12` or `18`; 24 h is the base. Each setup three times, `--repeat 1`, `2`, `3` (`tools/runlist.py --scale`) |
 
 Since 1.1.0 every Chapter 6 run is solved with `--time-limit 1800`
 (`logs/runs/v1.1.0/runlist.txt`). With `--thermal-blind`, if no schedule on the servers chosen

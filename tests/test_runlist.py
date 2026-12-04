@@ -151,3 +151,42 @@ def test_cold_plates_are_on_in_every_run():
 def test_unknown_switch_is_an_error():
     with pytest.raises(ValueError):
         runlist.switch_args({"ci_amplitude": 0.5})
+
+
+def test_model_size_runs_solve_each_setup_three_times():
+    """6.7: seven setups (the Base counted once) on the six-server normal day, each solved
+    three times; every solve parses, keeps its repeat and is recognized as its setup."""
+    scale = runlist.scale_runs()
+    assert len(scale) == 21 and len({r["id"] for r in scale}) == 21
+    assert {r["scenario"] for r in scale} == {"servers6"}
+    assert [r["repeat"] for r in scale] == [1] * 7 + [2] * 7 + [3] * 7
+    for r in scale:
+        settings, _ = parse_args(r["args"] + r["per_tick_args"])
+        assert settings.repeat == r["repeat"] and settings.run_name == r["run_name"]
+        test = r["run_name"].split("_r")[0] if r["repeat"] > 1 else r["run_name"]
+        assert [t.id for t in identify(settings.as_dict(), "servers6")[1]] == [test]
+    h6 = next(r for r in scale if r["id"] == "servers6__s7d_h6_r2")["args"]
+    assert h6[h6.index("--horizon-h") + 1] == "6" and h6[h6.index("--repeat") + 1] == "2"
+
+
+def test_two_server_fleet_solves_each_setup_once():
+    """No cold plate on 2 servers, so no 6.2; regrouping by tier is already one zone, so
+    6.1 Test 1's run is also Test 3's."""
+    two = runlist.runs("servers2")
+    assert len(two) == 36 and len({r["id"] for r in two}) == 36
+    names = {r["run_name"] for r in two}
+    assert not names & {"s2_t1_crac", "s2_t2_cold_plate", "s1_t3_one_zone"}
+    run = next(r for r in two if r["id"] == "servers2__s1_t1_zones")
+    assert [t.id for t in identify(parse_args(run["args"])[0].as_dict(), "servers2")[1]] == \
+        ["s1_t1_zones", "s1_t3_one_zone"]
+
+
+def test_macbook_batch_leaves_out_the_runs_on_the_site():
+    """The 1.8.0 batch: the 2-server runs, timing run first, then 6.7 without the first solve
+    of the Base and of 6.1 Test 3, which are the 1.7.0 runs."""
+    from tools import macbook_rerun
+    batch = macbook_rerun.release_runs()
+    ids = [r["id"] for r in batch]
+    assert len(ids) == 55 == len(set(ids)) and ids[0] == "servers2__base"
+    assert "servers6__base" not in ids and "servers6__s1_t3_one_zone" not in ids
+    assert {"servers6__base_r2", "servers6__base_r3", "servers6__s7d_h18_r3"} <= set(ids)

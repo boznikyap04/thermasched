@@ -554,6 +554,48 @@ def test_chapter6_uses_the_newest_matching_run(tmp_path):
     assert [r.name for r in groups["servers6"]] == ["new", "old"]   # used first, then older
 
 
+def _copies(tmp_path, solves) -> list:
+    """Copies of the servers6 Base run, each with its settings changed and its date."""
+    import shutil
+    for name, created, change in solves:
+        dst = tmp_path / "servers6" / name
+        shutil.copytree(BY_KEY[BASE].path, dst)
+        summary = json.loads((dst / "summary.json").read_text())
+        summary["provenance"]["created_utc"] = created
+        summary["settings"].update(change)
+        (dst / "summary.json").write_text(json.dumps(summary))
+    return data.discover_runs(tmp_path)
+
+
+def test_a_later_solve_of_the_same_inputs_keeps_the_published_run(tmp_path):
+    """6.7 solves the Base twice more; 6.1 to 6.5 keep showing its first solve, and 6.7
+    reads all three."""
+    if BASE not in BY_KEY:
+        pytest.skip("the servers6 base run is not under results/")
+    runs = _copies(tmp_path, [("base", "2026-12-01T00:00:00Z", {}),
+                              ("base_r2", "2026-12-05T00:00:00Z", {"repeat": 2}),
+                              ("base_r3", "2026-12-06T00:00:00Z", {"repeat": 3})])
+    used, found = data.catalogue(runs)[("servers6", "base")]
+    assert used.name == "base" and len(found) == 3
+    scale = data.scale_frame(runs)
+    for key, x in (("7c", 2), ("7d", 24)):           # the Base is a point of both series
+        d = scale[scale["series"] == key]
+        assert d["x"].tolist() == [x] * 3 and d["repeat"].tolist() == [1, 2, 3]
+    spread = data.scale_spread(scale, "solve_min")
+    assert spread["solves"].tolist() == [3, 3]
+
+
+def test_model_size_reads_each_setup_by_its_switches(tmp_path):
+    """A solve counts for its setup by its settings: a cut day for 7d, a zone map for 7c."""
+    if BASE not in BY_KEY:
+        pytest.skip("the servers6 base run is not under results/")
+    runs = _copies(tmp_path, [("a", "2026-12-05T00:00:00Z", {"horizon_h": 6.0}),
+                              ("b", "2026-12-05T00:00:00Z", {"zone_map": [1, 1, 2, 2, 3, 3],
+                                                             "repeat": 2})])
+    scale = data.scale_frame(runs)
+    assert scale[["series", "x", "repeat"]].values.tolist() == [["7c", 3, 2], ["7d", 6, 1]]
+
+
 @needs_site_runs
 def test_config_runs():
     groups = data.config_runs(RUNS)

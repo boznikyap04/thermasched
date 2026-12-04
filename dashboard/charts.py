@@ -503,6 +503,39 @@ def outcome_points(df: pd.DataFrame, x: str, y: str, group: str, pal: Palette, *
     return fig
 
 
+def repeat_points(df: pd.DataFrame, x: str, y: str, pal: Palette, *, x_title: str,
+                  y_title: str, height: int = 340) -> go.Figure:
+    """Each solve of a setup as a marker (``outcome`` sets its shape), with the median of each
+    x joined by a line and the shortest-to-longest range as a bar (6.7, three solves per
+    setup). Each row of ``df`` is one solve, with ``repeat`` and ``test`` for the hover."""
+    from dashboard.data import OUTCOMES
+    fig = go.Figure()
+    g = df.groupby(x, sort=True)[y]
+    mid, low, high = g.median(), g.min(), g.max()
+    fig.add_scatter(x=mid.index, y=mid.values, name="Median of the solves",
+                    mode="lines+markers", line=dict(color=pal.nth(0), width=1.6),
+                    marker=dict(color=pal.nth(0), size=6),
+                    error_y=dict(type="data", array=(high - mid).values,
+                                 arrayminus=(mid - low).values, color=pal.nth(0), width=6),
+                    hovertemplate="median %{y:,.1f}<extra></extra>")
+    fig.add_scatter(
+        x=df[x], y=df[y], name="Each solve", mode="markers",
+        marker=dict(color=pal.ink2, size=8, opacity=0.8,
+                    symbol=[OUTCOME_SYMBOLS[o] for o in df["outcome"]],
+                    line=dict(width=1, color=pal.surface)),
+        customdata=np.stack([df["test"], df["repeat"], df["outcome"].map(OUTCOMES)], axis=-1),
+        hovertemplate="%{customdata[0]}, solve %{customdata[1]}: %{y:,.1f}<br>"
+                      "%{customdata[2]}<extra></extra>")
+    for key in dict.fromkeys(df["outcome"]):      # the marker key, in neutral ink
+        fig.add_scatter(x=[None], y=[None], mode="markers", name=OUTCOMES[key],
+                        marker=dict(color=pal.ink2, size=9, symbol=OUTCOME_SYMBOLS[key]),
+                        hoverinfo="skip")
+    style(fig, pal, height=height, time_axis=False, hovermode="closest")
+    fig.update_xaxes(title_text=x_title, tickvals=list(mid.index))
+    fig.update_yaxes(title_text=y_title, rangemode="tozero")
+    return fig
+
+
 def validation_supply(supply: pd.DataFrame, clock: pd.DataFrame, pal: Palette) -> go.Figure:
     """Validation: the optimized CRAC supply temperature per zone (one row each), one line per
     safety margin H_min. Columns of ``supply``: H_min (°C), Zone, Period, Supply temperature (°C)."""

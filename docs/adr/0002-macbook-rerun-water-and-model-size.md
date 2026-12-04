@@ -5,6 +5,8 @@
 **Source:** the thesis group's guide of 2026-11-23
 ([`references/thesisb_11-23.pdf`](../references/thesisb_11-23.pdf), kept locally) and the
 owner's requests of 2026-11-25. The work is in the PRD; this records what was decided.
+**Superseded in part:** S1 for 6.7 Tests 7c and 7d, by
+[ADR 0004](0004-model-size-zones-horizon-and-two-servers.md) (2026-12-04).
 
 ## 1. Context
 

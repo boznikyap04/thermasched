@@ -7,6 +7,7 @@
     uv run python -m scheduler.run --scenario servers6 --zone-map 1,1,1,2,2,2
     uv run python -m scheduler.run --scenario servers6 --cp-mode fixed
     uv run python -m scheduler.run --scenario servers6 --ci-flat
+    uv run python -m scheduler.run --scenario servers6 --per-tick --horizon-h 6 --repeat 2
     uv run python -m scheduler.run --scenario small --thermal-blind
     uv run python -m scheduler.run --scenario small --per-tick --tick-time-limit 30
     uv run python -m scheduler.run --scenario small --per-tick --start-at-arrival --no-planner-dpf
@@ -111,6 +112,12 @@ def parse_args(argv=None) -> tuple[RunSettings, argparse.Namespace]:
                     help="CSV with columns t, CI_t_g_per_kWh replacing the scenario's carbon.csv")
     ci.add_argument("--ci-flat", action="store_true",
                     help="hold carbon intensity at the scenario's mean in every period")
+    p.add_argument("--horizon-h", type=float, default=None,
+                   help="cut the day to its first this many hours, same periods (6.7 Test 7d); "
+                        "workloads that no longer fit are left out")
+    p.add_argument("--repeat", type=int, default=d.repeat,
+                   help="which solve of the same inputs this is (6.7 runs each setup three "
+                        "times); never changes the solve")
     p.add_argument("--fan-power", action="store_true", help="not defined yet")
     p.add_argument("--per-tick", action="store_true",
                    help="re-plan at every period with only the workloads that have arrived and "
@@ -152,6 +159,7 @@ def parse_args(argv=None) -> tuple[RunSettings, argparse.Namespace]:
         planner_dpf=not a.no_planner_dpf, zone_map=zone_map, carbon_file=a.carbon_file,
         ci_flat=a.ci_flat, fan_power=a.fan_power, per_tick=a.per_tick,
         tick_time_limit_s=a.tick_time_limit, tick_no_schedule_limit_s=a.tick_no_schedule_limit,
+        horizon_h=a.horizon_h, repeat=a.repeat,
     )
     settings.run_name = a.run_name or default_run_name(settings)
     return settings, a
@@ -186,6 +194,7 @@ def default_run_name(settings: RunSettings) -> str:
       + (["nowait"] if st.start_at_arrival else [])
       + (["nodpf"] if not st.planner_dpf else [])
       + ([f"zones{''.join(map(str, st.zone_map))}"] if st.zone_map else [])
+      + ([f"h{st.horizon_h:g}"] if st.horizon_h is not None else [])
       + (["ciflat"] if st.ci_flat else [])
       + ([f"ci-{Path(st.carbon_file).stem}"] if st.carbon_file else [])
       + ([f"hmin{st.H_min_C:g}"] if st.H_min_C is not None else [])
@@ -197,7 +206,8 @@ def default_run_name(settings: RunSettings) -> str:
       + ([f"ttl{st.tick_time_limit_s:g}"]
          if st.per_tick and st.tick_time_limit_s != d.tick_time_limit_s else [])
       + ([f"nsl{st.tick_no_schedule_limit_s:g}"]
-         if st.per_tick and st.tick_no_schedule_limit_s != d.tick_no_schedule_limit_s else []))
+         if st.per_tick and st.tick_no_schedule_limit_s != d.tick_no_schedule_limit_s else [])
+      + ([f"r{st.repeat}"] if st.repeat != d.repeat else []))
 
 
 def solve_staged(scenario, original, settings, base_sched, base_supply, warm_start, log,
@@ -341,12 +351,17 @@ def run(settings: RunSettings, *, scenarios_dir="scenarios", results_dir="result
     and returns ``{"per_tick": {"outcome": "stopped", ...}}``; the same call resumes it."""
     started_at = time.monotonic()
     settings.validate()
-    scenario = apply_overrides(load_scenario(settings.scenario, scenarios_dir), settings)
+    loaded = load_scenario(settings.scenario, scenarios_dir)
+    scenario, base_T = apply_overrides(loaded, settings), loaded.T
     checks: dict = {}
 
     # baseline
     base_sched = build_baseline(scenario, settings)
-    if settings.baseline_rule == "least_loaded":
+    if settings.baseline_rule == "least_loaded" and scenario.T != base_T:
+        checks["least_loaded_reproduces_baseline_schedule_csv"] = {
+            "passed": None, "not_applicable": f"the day is cut to {scenario.T} of {base_T} "
+            "periods, so baseline_schedule.csv is the schedule of another day"}
+    elif settings.baseline_rule == "least_loaded":
         ref = load_reference_baseline(settings.scenario, scenarios_dir)
         checks["least_loaded_reproduces_baseline_schedule_csv"] = {
             "passed": base_sched == ref}

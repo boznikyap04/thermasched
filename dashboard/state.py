@@ -84,6 +84,17 @@ def chapter6():
     return _chapter6(*_cache_args(discover_runs()))
 
 
+@st.cache_data(show_spinner="Reading the 6.7 runs…")
+def _scale(keys: tuple[str, ...], _refs: tuple[data.RunRef, ...], stamp: float):
+    refs = list(_refs)
+    return data.scale_frame(refs, data.run_infos(refs))
+
+
+def scale():
+    """Section 6.7, Tests 7c and 7d: one row per solve of each setup (data.scale_frame)."""
+    return _scale(*_cache_args(discover_runs()))
+
+
 def config_runs() -> dict[str, list[data.RunRef]]:
     """Configuration key (or data.OTHER) -> its runs, in run-picker order."""
     refs = discover_runs()

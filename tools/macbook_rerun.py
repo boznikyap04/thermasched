@@ -1,23 +1,27 @@
-"""The 1.7.0 re-run on the owner's MacBook: every run again, one at a time, on one machine
-(docs/PRD_CH6_COST_ZONES_SCALE.md §7, docs/adr/0002-macbook-rerun-water-and-model-size.md).
+"""The MacBook batch of release 1.8.0: the 2-server runs and section 6.7's Tests 7c and 7d, one
+at a time, on the machine that made the 1.7.0 re-run
+(docs/adr/0004-model-size-zones-horizon-and-two-servers.md; the 1.7.0 re-run:
+docs/adr/0002-macbook-rerun-water-and-model-size.md).
 
     caffeinate -is uv run python tools/macbook_rerun.py            # run the list, or go on with it
     uv run python tools/macbook_rerun.py --status                  # what is done, what is left
     uv run python tools/macbook_rerun.py --write-list              # write the list again
     uv run python tools/macbook_rerun.py --install                 # file finished runs in results/
-    caffeinate -is uv run python tools/macbook_rerun.py --only servers6_light servers6
+    caffeinate -is uv run python tools/macbook_rerun.py --only servers2_light servers2
                                                      # one session: these days only, in this order
 
-The list is ``logs/runs/v1.7.0/runlist.txt`` (from tools/runlist.py): the timing run first
-(6 servers, normal day, Base), then every other 6-server run (sections 6.1 to 6.5, light,
-normal and heavy day), then the 10-server runs of 6.1 to 6.4: 84 runs, then the six 6.5 runs
-on 10 servers (issue #2): 90. One run per line, its id and its command; a line can be removed
-or added by hand.
+The list is ``logs/runs/v1.8.0/runlist.txt`` (from tools/runlist.py): the timing run first
+(2 servers, normal day, Base), then every other 2-server run (sections 6.1 to 6.5 that apply,
+light, normal and heavy day: 36 runs), then 6.7 on six servers, normal day: three, six and
+one zone and the 6-, 12- and 18-hour day, each solved three times, and the Base (two zones,
+24 hours) and 6.1 Test 3 (one zone) twice more, their first solve being the 1.7.0 run on the
+site (19 runs): 55 runs. One run per line, its id and its command; a line can be removed or
+added by hand. The 1.7.0 list stays in ``logs/runs/v1.7.0/runlist.txt``.
 
 Each run is solved with the project's Python (``uv run``, 3.12.13), under ``caffeinate -is``
 so the Mac stays awake, with the per-tick settings of every Chapter 6 run (60 s per tick,
 300 s for a tick with no schedule, 0.1 % gap) and no wall-time limit. Its output goes to
-``logs/runs/v1.7.0/<id>.log`` and its results to ``_mac/results/<scenario>/<test id>/``, so
+``logs/runs/v1.8.0/<id>.log`` and its results to ``_mac/results/<scenario>/<run name>/``, so
 the runs on the site stay as they are until ``--install``.
 
 Stopping is safe at any time (Ctrl-C, a crash, the lid): run the same command again. A run
@@ -41,22 +45,25 @@ sys.path.insert(0, str(ROOT))
 from scheduler.experiments import configuration_of  # noqa: E402
 from tools import runlist  # noqa: E402
 
-RELEASE = "1.7.0"
+RELEASE = "1.8.0"
 LOG_DIR = ROOT / "logs" / "runs" / f"v{RELEASE}"
 LIST_FILE = LOG_DIR / "runlist.txt"
 RESULTS_DIR = "_mac/results"            # relative to ROOT, as written into each command
-TIMING_RUN = "servers6__base"           # §7.3: 6 servers, normal day, Base
-PYTHON = (3, 12, 13)                    # decision M2: the project's Python, via uv run
+TIMING_RUN = "servers2__base"           # 2 servers, normal day, Base: the first run
+PYTHON = (3, 12, 13)                    # decision M2 of ADR 0002: the project's Python, uv run
+# Repeat 1 of these 6.7 setups is the 1.7.0 run of section 6.1 on six servers, normal day.
+ON_THE_SITE = ("base", "s1_t3_one_zone")
 
 
 def release_runs() -> list[dict]:
-    """The 90 runs in batch order: the timing run, the 6-server runs (6.1 to 6.5), the
-    10-server runs (6.1 to 6.4, then the six of 6.5, added after the first 84)."""
+    """The 55 runs in batch order: the timing run, the other 2-server runs (6.1 to 6.5), then
+    6.7's Tests 7c and 7d, repeat by repeat, without the runs already on the site."""
     common = dict(results_dir=RESULTS_DIR, wall_time_limit_s=None)
-    six = runlist.runs("servers6", **common)
-    ten = runlist.runs("servers10", **common)
-    timing = [r for r in six if r["id"] == TIMING_RUN]
-    return timing + [r for r in six if r["id"] != TIMING_RUN] + ten
+    two = runlist.runs("servers2", **common)
+    scale = [r for r in runlist.scale_runs(**common)
+             if not (r["repeat"] == 1 and r["run_name"] in ON_THE_SITE)]
+    timing = [r for r in two if r["id"] == TIMING_RUN]
+    return timing + [r for r in two if r["id"] != TIMING_RUN] + scale
 
 
 def list_lines(runs: list[dict]) -> list[str]:
@@ -165,7 +172,7 @@ def status(runs: list[tuple[str, list[str]]]) -> int:
 
 
 def install(runs: list[tuple[str, list[str]]]) -> int:
-    """Copy every finished run to results/<configuration>/<test id>/, replacing the run there.
+    """Copy every finished run to results/<configuration>/<run name>/, replacing the run there.
     6.4 Test 3b solves on the day's _swing scenario and is filed under the day's folder."""
     n = 0
     for run_id, argv in runs:
@@ -187,8 +194,8 @@ def main(argv=None) -> int:
     g.add_argument("--write-list", action="store_true", help=f"write {LIST_FILE.name} again")
     g.add_argument("--install", action="store_true", help="file finished runs under results/")
     p.add_argument("--only", nargs="+", metavar="CONFIGURATION",
-                   help="only these configurations (servers6_light, servers6, servers6_heavy, "
-                        "servers10_light, ...), one after another in the order given")
+                   help="only these configurations (servers2_light, servers2, servers2_heavy, "
+                        "servers6: the 6.7 runs), one after another in the order given")
     a = p.parse_args(argv)
     if a.write_list:
         LOG_DIR.mkdir(parents=True, exist_ok=True)

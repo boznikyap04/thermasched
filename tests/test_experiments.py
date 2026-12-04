@@ -72,7 +72,8 @@ def test_sections_list_known_tests_with_the_reference_first():
         assert sorted(section.shown) == sorted(section.tests)
         assert section.shown == section.tests or section.key == "6.5"
     used = {tid for s in ex.SECTIONS for _, tid in s.tests}
-    assert used == set(ex.TEST_BY_ID)
+    scale = {tid for sr in ex.SCALE_SERIES for _, tid in sr.points}
+    assert used | scale == set(ex.TEST_BY_ID)
     assert [s.key for s, _ in ex.sections_of("base")] == ["6.1", "6.2", "6.3", "6.4", "6.5"]
 
 
@@ -166,3 +167,19 @@ def test_titles(test):
     else:
         section, tag = ex.sections_of(test.id)[0]
         assert title == f"{section.key} · {tag} · {test.name}"
+
+
+def test_model_size_setups_match_their_runs():
+    """6.7's Tests 7c and 7d change one factor on the six-server normal day; a repeat of the
+    same inputs is the same test."""
+    assert _ids({"zone_map": [1, 1, 2, 2, 3, 3]}, "servers6") == ["s7c_zones3"]
+    assert _ids({"zone_map": [1, 2, 3, 4, 5, 6], "repeat": 3}, "servers6") == ["s7c_zones6"]
+    assert _ids({"horizon_h": 12.0, "repeat": 2}, "servers6") == ["s7d_h12"]
+    assert _ids({"repeat": 2}, "servers6") == ["base"]
+    # only on the six-server normal day
+    assert _ids({"horizon_h": 6.0}, "servers6_heavy") == []
+    assert _ids({"zone_map": [1, 1, 2, 2, 3, 3]}, "servers6_swing") == []
+    # each series runs from the smallest setup; the Base is two zones and the whole day
+    assert [x for x, _ in ex.SCALE_SERIES[0].points] == [1, 2, 3, 6]
+    assert [x for x, _ in ex.SCALE_SERIES[1].points] == [6, 12, 18, 24]
+    assert ex.title_of(ex.TEST_BY_ID["s7d_h6"]) == "6.7 · Test 7d · 6-hour day"

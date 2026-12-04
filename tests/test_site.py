@@ -325,13 +325,19 @@ def test_a_configuration_not_run_in_this_release(key):
 
 
 def test_model_size_page_reads_every_run_on_the_site():
-    """6.7 needs no runs of its own: it reads the runs on the site, each once, and names the
-    machines they were solved on."""
+    """6.7 reads the runs of 6.1 to 6.5 on the site, each once, and names the machines they
+    were solved on; 7c and 7d say how many of their solves are on the site."""
     at = _page("from dashboard.views import scale\nscale.render()").run()
     _ok(at)
-    n = len(data.model_size_frame(data.chapter6_table(data.discover_runs())))
-    assert any(f"**{n} runs.** Machines: " in c.value for c in at.caption)
-    assert len(at.dataframe[0].value) == n
+    runs = data.discover_runs()
+    n = len(data.model_size_frame(data.chapter6_table(runs)))
+    assert any(f"**{n} runs of 6.1 to 6.5.** Machines: " in c.value for c in at.caption)
+    assert len(at.dataframe[-1].value) == n
+    scale = data.scale_frame(runs)
+    for key in ("7c", "7d"):
+        solves = int((scale["series"] == key).sum()) if not scale.empty else 0
+        assert solves == 0 and any("12 solves to make" in i.value for i in at.info) or \
+            any(f"**{solves} of 12 solves on the site.**" in c.value for c in at.caption)
 
 
 # -- 6.5: the ablation ------------------------------------------------------------------------

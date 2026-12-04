@@ -446,7 +446,9 @@ def scenario_fingerprint(folder):
 SHIPPED_SCENARIOS = ("servers10_light", "servers10", "servers10_heavy", "servers10_light_swing",
                      "servers10_swing", "servers10_heavy_swing",
                      "servers6_light", "servers6", "servers6_heavy", "servers6_light_swing",
-                     "servers6_swing", "servers6_heavy_swing", "small", "small_running")
+                     "servers6_swing", "servers6_heavy_swing",
+                     "servers2_light", "servers2", "servers2_heavy", "servers2_light_swing",
+                     "servers2_swing", "servers2_heavy_swing", "small", "small_running")
 
 
 def _changed(base: dict, changes: dict | None, what: str) -> dict:

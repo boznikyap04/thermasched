@@ -265,6 +265,9 @@ class RunSettings:
     zone_map: tuple[int, ...] | None = None    # zone per server, replaces servers.csv
     carbon_file: str | None = None             # CSV with t, CI_t_g_per_kWh
     ci_flat: bool = False                      # CI_t held at the scenario's mean
+    # 6.7 Test 7d: the day cut to its first horizon_h hours, same five-minute periods; None:
+    # the scenario's whole day (io.apply_overrides says which workloads stay)
+    horizon_h: float | None = None
     # slot that is not defined yet
     fan_power: bool = False
     # per-tick re-planning (docs/PLAN.md section 2): re-solve every period, keep its decisions
@@ -273,6 +276,9 @@ class RunSettings:
     # a tick with no schedule at tick_time_limit_s is solved again until this much time in all
     # (at or below tick_time_limit_s: no second solve)
     tick_no_schedule_limit_s: float = 300.0
+    # 6.7: which solve of the same inputs this is (1, 2, 3). It never changes the solve; it
+    # keeps the three solves of one setup apart (the guide asks for each setup three times)
+    repeat: int = 1
 
     def validate(self) -> None:
         if self.baseline_rule not in BASELINE_RULES:
@@ -294,6 +300,10 @@ class RunSettings:
                 raise ValueError("cold_plate_count is set but cold_plates is off")
             if self.cold_plate_count < 0:
                 raise ValueError("cold_plate_count must be 0 or more")
+        if self.horizon_h is not None and not self.horizon_h > 0:
+            raise ValueError("horizon_h must be positive")
+        if self.repeat < 1:
+            raise ValueError("repeat counts from 1")
         if not self.tick_time_limit_s > 0:
             raise ValueError("tick_time_limit_s must be positive")
         if not self.tick_no_schedule_limit_s > 0:

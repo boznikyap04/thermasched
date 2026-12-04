@@ -14,6 +14,40 @@ run.
   section 4 shows which scenarios differ from before), then solve again. The site warns when
   a run was solved on a different scenario build than the one it holds.
 
+## 1.8.0 (2026-12-04)
+
+**Re-run:** nothing for the runs already made: the model is that of 1.7.1, and a run without
+the two new settings solves as before. Replace the notebooks to get the 2-server scenarios and
+the settings. The 55 new runs are prepared, not made yet
+(`docs/adr/0004-model-size-zones-horizon-and-two-servers.md`).
+
+- **6.7, number of cooling zones (Test 7c)**, as in the group's guide of 2026-12-04: six
+  servers, normal day, with 1 zone (6.1 Test 3), 2 zones (the Base: servers 1, 3, 5 and 2, 4,
+  6), 3 zones (servers 1-2, 3-4, 5-6) or 6 zones (one server each). Each zone's CRAC keeps
+  its 116 kW cap, which the fleet's 3 kW never reaches.
+- **6.7, length of the day (Test 7d):** a new setting, `horizon_h` (`--horizon-h`), cuts the
+  day to its first 6, 12 or 18 hours in the same 5-minute periods; 24 hours is the Base. A
+  workload stays if it arrives in the shorter day and can still finish by its end with a
+  period to spare, its deadline moved to the day's end when it fell later: 42, 163 and 231
+  of the 257 workloads.
+- **Each 7c and 7d setup is solved three times:** a new setting, `repeat` (`--repeat`), says
+  which solve of the same inputs a run is; it never changes the solve. The 6.7 page draws
+  solve time against the zones and the day's length, and the average solve per tick against
+  the day's length, as the median of the three solves with the shortest-to-longest range,
+  and lists every solve's figures (workloads, periods, model size, ticks at the gap and at
+  the cap, largest gap, missed deadlines, unplaced workloads). 6.1 to 6.5 keep showing the
+  first solve of the Base.
+- **The 2-server fleet is built:** `servers2`, `servers2_light`, `servers2_heavy` and their
+  `_swing` twins (two 2.4 GHz R840s, no cold plate; 31, 14 and 41 workloads), from the
+  cleaning notebook's settings. Every test of 6.1 to 6.5 that applies: 36 runs (no 6.2;
+  6.1 Tests 1 and 3 are one run, since both put the two servers in one zone). 6.7's server
+  comparison (7b) then has 2, 6 and 10 servers.
+- **The batch, prepared:** `logs/runs/v1.8.0/runlist.txt` lists 55 runs, the 2-server
+  timing run first, then the other 2-server runs, then 6.7 repeat by repeat (19 runs: the
+  first solve of the Base and 6.1 Test 3 is their 1.7.0 run). `tools/macbook_rerun.py` runs
+  them one at a time on the MacBook, as in 1.7.0; `tools/runlist.py --scale` lists 6.7's
+  runs. Nothing is run yet.
+
 ## 1.7.1 (2026-12-01)
 
 **Re-run:** nothing. The notebooks and the model are those of 1.7.0; this release adds six

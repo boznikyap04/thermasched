@@ -13,6 +13,11 @@ light, normal and heavy day, whose workloads are drawn until peak demand reaches
 ``servers2``), the others ``servers10_light`` and ``servers10_heavy``; each has a ``_swing``
 twin with a deeper daily carbon swing (6.4 Test 3b). ``thesis10`` and ``consolidated6`` (and
 their ``_swing``) are the earlier names of the 10- and 6-server normal days.
+
+Section 6.7 (model size) changes one factor at a time on the six-server normal day: the
+number of cooling zones (Test 7c) and the length of the day (Test 7d), each setup solved
+three times on the same inputs (``SCALE_SERIES``; docs/adr/0004-model-size-zones-horizon-and-
+two-servers.md).
 """
 
 from __future__ import annotations
@@ -178,7 +183,50 @@ TESTS: tuple[Test, ...] = (
     Test("s5_t2_no_dpf", "Flexible starts, planner without slowdown",
          (("planner_dpf", False),)),
 )
-TEST_BY_ID = {t.id: t for t in TESTS}
+
+
+# ---------------------------------------------------------------------------
+# 6.7, model size: Tests 7c and 7d, on the six-server normal day
+# ---------------------------------------------------------------------------
+
+SCALE_CONFIG = "servers6"       # the reference of 6.7: six servers, normal day
+SCALE_REPEATS = 3               # each setup is solved this many times on the same inputs
+# The setups that are not a test of 6.1 to 6.5. Zones as in the group's guide of 2026-12-04:
+# three zones of two servers in server order, or one server per zone. The cooling capacity
+# per zone stays 116 kW (decision Q5 of ADR 0002), far above the fleet's 3 kW.
+SCALE_TESTS: tuple[Test, ...] = (
+    Test("s7c_zones3", "Three cooling zones (servers 1-2, 3-4, 5-6)",
+         (("zone_map", (1, 1, 2, 2, 3, 3)),), needs="scale"),
+    Test("s7c_zones6", "Six cooling zones, one server each",
+         (("zone_map", (1, 2, 3, 4, 5, 6)),), needs="scale"),
+    Test("s7d_h6", "6-hour day", (("horizon_h", 6.0),), needs="scale"),
+    Test("s7d_h12", "12-hour day", (("horizon_h", 12.0),), needs="scale"),
+    Test("s7d_h18", "18-hour day", (("horizon_h", 18.0),), needs="scale"),
+)
+TEST_BY_ID = {t.id: t for t in TESTS + SCALE_TESTS}
+
+
+@dataclass(frozen=True)
+class ScaleSeries:
+    key: str                    # "7c"
+    title: str                  # "Number of cooling zones"
+    x_title: str                # the chart's x axis
+    points: tuple[tuple[int, str], ...]     # (x, test id), in order
+
+
+# Each point of 7c and 7d is a test on SCALE_CONFIG. The Base is two zones (servers 1, 3, 5 and
+# 2, 4, 6, as the guide lists them) and the whole 24-hour day; one zone is 6.1 Test 3.
+SCALE_SERIES: tuple[ScaleSeries, ...] = (
+    ScaleSeries("7c", "Number of cooling zones", "Cooling zones",
+                ((1, "s1_t3_one_zone"), (2, "base"), (3, "s7c_zones3"), (6, "s7c_zones6"))),
+    ScaleSeries("7d", "Planning-horizon length", "Length of the day (h)",
+                ((6, "s7d_h6"), (12, "s7d_h12"), (18, "s7d_h18"), (24, "base"))),
+)
+
+
+def repeat_of(settings: dict) -> int:
+    """Which solve of the same inputs a run is: 1 for a run made before repeats existed."""
+    return int(settings.get("repeat") or 1)
 
 
 @dataclass(frozen=True)
@@ -279,7 +327,9 @@ def title_of(test: Test) -> str:
         own = [f"{s.key} {tag}" for s, tag in where if tag != test.name]
         return f"{test.name} (also {', '.join(own)})" if own else test.name
     if not where:
-        return test.name
+        series = next((sr for sr in SCALE_SERIES if any(t == test.id for _, t in sr.points)),
+                      None)
+        return f"6.7 · Test {series.key} · {test.name}" if series else test.name
     section, tag = where[0]
     return f"{section.key} · {tag} · {test.name}"
 
@@ -289,6 +339,8 @@ def applicable(test: Test, config: Configuration) -> bool:
         return config.regroup_zone_map is not None
     if test.needs == "cold_plates":
         return config.has_cold_plates
+    if test.needs == "scale":
+        return config.key == SCALE_CONFIG
     return True
 
 
@@ -302,10 +354,11 @@ def switches_for(test: Test, config: Configuration) -> dict:
 # Matching a run to its configuration and tests
 # ---------------------------------------------------------------------------
 
-# Settings that never decide a test: names, solver limits, the seed of a rule not used, and
-# whether the optimizer re-plans every tick or plans the whole day at once.
+# Settings that never decide a test: names, solver limits, the seed of a rule not used,
+# whether the optimizer re-plans every tick or plans the whole day at once, and which repeat
+# of the same inputs a run is.
 IGNORED = frozenset({"scenario", "run_name", "time_limit_s", "mip_rel_gap", "seed", "per_tick",
-                     "tick_time_limit_s"})
+                     "tick_time_limit_s", "repeat"})
 
 
 def configuration_of(scenario: str | None) -> tuple[Configuration, dict] | None:
@@ -365,7 +418,7 @@ def identify(settings: dict, scenario: str | None) -> tuple[Configuration | None
     have = effective_switches(settings, implied)
     defaults = _defaults()
     out = []
-    for test in TESTS:
+    for test in TESTS + SCALE_TESTS:
         if not applicable(test, config):
             continue
         want = dict(defaults)

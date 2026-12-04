@@ -154,7 +154,8 @@ def _read_availability(path: Path, S: int, T: int) -> np.ndarray:
 
 
 def apply_overrides(scenario: Scenario, settings: RunSettings) -> Scenario:
-    """Scenario switches of a run: zone map (S1 T1) and carbon intensity (S4 T3)."""
+    """Scenario switches of a run: zone map (S1 T1, 6.7 Test 7c), carbon intensity (S4 T3)
+    and the day's length (6.7 Test 7d), cut last so it cuts the day as otherwise set up."""
     sc = scenario
     if settings.zone_map is not None:
         zones = [int(z) for z in settings.zone_map]
@@ -169,7 +170,38 @@ def apply_overrides(scenario: Scenario, settings: RunSettings) -> Scenario:
         sc = dataclasses.replace(sc, CI_g_per_kWh=_read_carbon(Path(settings.carbon_file), sc.T))
     elif settings.ci_flat:
         sc = dataclasses.replace(sc, CI_g_per_kWh=np.full(sc.T, float(np.mean(sc.CI_g_per_kWh))))
+    if settings.horizon_h is not None:
+        sc = cut_day(sc, settings.horizon_h)
     return sc
+
+
+def cut_day(scenario: Scenario, horizon_h: float) -> Scenario:
+    """The scenario's first ``horizon_h`` hours, in the same periods (6.7 Test 7d). The same
+    workloads stay where they fit, by the rule the builder draws a day with: a workload stays
+    if it arrives inside the shorter day and, with its deadline moved to the day's end when
+    it fell later, still has at least one period of slack (D_i - A_i - ET_base_i >= 1). Its
+    deadline and allowed delay (AD_i, Eq. 22) follow; the others are left out. Workloads are
+    numbered again in order; carbon intensity and availability are cut to the shorter day."""
+    sc = scenario
+    periods = horizon_h * 3600.0 / sc.dt_seconds
+    T = int(round(periods))
+    if abs(periods - T) > 1e-9:
+        raise ValueError(f"horizon_h={horizon_h:g}: not a whole number of "
+                         f"{sc.dt_seconds / 60:g}-minute periods")
+    if not 1 <= T <= sc.T:
+        raise ValueError(f"horizon_h={horizon_h:g} is {T} periods; the scenario has 1..{sc.T}")
+    if T == sc.T:
+        return sc
+    kept = []
+    for w in sc.workloads:
+        D = min(w.D, T + 1)
+        if w.A <= T and D - w.A - w.ET_base >= 1:
+            kept.append(dataclasses.replace(w, i=len(kept) + 1, D=D, AD=D - w.A - w.ET_base))
+    if not kept:
+        raise ValueError(f"horizon_h={horizon_h:g}: no workload fits in the shorter day")
+    AV = None if sc.AV is None else np.asarray(sc.AV)[:, :T]
+    return dataclasses.replace(sc, T=T, workloads=tuple(kept),
+                               CI_g_per_kWh=np.asarray(sc.CI_g_per_kWh)[:T], AV=AV)
 
 
 def _cold_plate_spec(c: dict, cp: dict) -> ColdPlateSpec:

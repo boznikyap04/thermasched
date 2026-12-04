@@ -8,6 +8,7 @@
     uv run python tools/runlist.py --format matrix    # {"include": [...]} for the Actions matrix
     uv run python tools/runlist.py --only servers6_heavy__base --format matrix
     uv run python tools/runlist.py --timing --format matrix   # the same: the timing run only
+    uv run python tools/runlist.py --scale            # 6.7 Tests 7c and 7d: 21 runs, 3 repeats
 
 The runs (docs/PLAN.md §3): a fleet (servers6, or ``--fleet servers10``) on the light, normal
 and heavy day, every test of sections 6.1 to 6.5 that applies to the fleet (the first batch
@@ -16,7 +17,13 @@ was 6.1 and 6.2 on servers6), each as one per-tick run in
 6.4 Test 3b (deeper carbon swing) runs on the configuration's ``_swing`` scenario, so its
 folder is ``<scenario>_swing/s4_t3b_ci_swing/`` and is filed under the configuration's folder
 when the results are installed. A run's switches are the test's (``switches_for``), the same
-the batch notebook sets for that test, so the site recognizes the run as that test.
+the batch notebook sets for that test, so the site recognizes the run as that test. Two tests
+with the same switches on a fleet are one run (on 2 servers, regrouping by tier puts both
+servers in one zone, as 6.1 Test 3 does), listed under the first.
+
+``--scale`` lists section 6.7's Tests 7c (cooling zones) and 7d (length of the day) instead:
+every setup of ``SCALE_SERIES`` on the six-server normal day, solved ``SCALE_REPEATS`` times;
+repeat k > 1 runs in ``<test id>_r<k>/`` with ``--repeat k``.
 
 Each run's command is ``python -m scheduler.run <args> <per_tick_args>``: ``args`` are the
 usual flags, ``per_tick_args`` the per-tick mode's. A resumed run re-runs the identical
@@ -33,7 +40,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from scheduler.experiments import (  # noqa: E402
-    LEVELS, SECTION_BY_KEY, SWING, TEST_BY_ID, applicable, configuration, switches_for,
+    CONFIGURATION_BY_KEY, LEVELS, NORMAL, SCALE_CONFIG, SCALE_REPEATS, SCALE_SERIES,
+    SECTION_BY_KEY, SWING, TEST_BY_ID, applicable, configuration, switches_for,
 )
 
 FLEET = "servers6"
@@ -66,6 +74,7 @@ _FLAGS = {
     "placement": lambda v: ["--thermal-blind"] if v == "thermal_blind" else [],
     "start_at_arrival": lambda v: ["--start-at-arrival"] if v else [],
     "planner_dpf": lambda v: [] if v else ["--no-planner-dpf"],         # on by default
+    "horizon_h": lambda v: ["--horizon-h", f"{v:g}"],
     # Only the flat profile is a flag; the swing is a scenario (see _scenario_for).
     "ci_amplitude": lambda v: ["--ci-flat"] if v == 0 else _no_flag("ci_amplitude", v),
 }
@@ -125,6 +134,10 @@ def runs(fleet: str = FLEET, levels=LEVEL_KEYS, sections=SECTIONS, *,
                     continue
                 seen.add((config.key, test.id))
                 scenario, switches = _scenario_for(config, switches_for(test, config))
+                same = (scenario, tuple(switch_args(switches)))
+                if same in seen:
+                    continue                    # another test's run already solves it
+                seen.add(same)
                 args = (["--scenario", scenario, "--run-name", test.id]
                         + switch_args(switches)
                         + ["--results-dir", results_dir])
@@ -134,6 +147,38 @@ def runs(fleet: str = FLEET, levels=LEVEL_KEYS, sections=SECTIONS, *,
                     "run_name": test.id, "level": level, "section": key, "tag": tag,
                     "test": test.name, "args": args, "per_tick_args": tail,
                 })
+    return out
+
+
+def scale_runs(*, results_dir: str = "results",
+               tick_time_limit_s: float | None = TICK_TIME_LIMIT_S,
+               wall_time_limit_s: float | None = WALL_TIME_LIMIT_S,
+               repeats=range(1, SCALE_REPEATS + 1)) -> list[dict]:
+    """Section 6.7's Tests 7c and 7d: every setup of SCALE_SERIES on the six-server normal day,
+    each solved once per repeat, repeat by repeat (every setup once, then every setup again),
+    so a setup's solves are spread over the batch. A setup in both series (the Base) is listed
+    once. Repeat 1 of the Base and of 6.1 Test 3 is the run of section 6.1."""
+    config = CONFIGURATION_BY_KEY[SCALE_CONFIG]
+    tail = per_tick_args(tick_time_limit_s, wall_time_limit_s)
+    tags: dict[str, list[str]] = {}
+    for series in SCALE_SERIES:
+        for _, test_id in series.points:
+            tags.setdefault(test_id, []).append(series.key)
+    out = []
+    for k in repeats:
+        for test_id, keys in tags.items():
+            test = TEST_BY_ID[test_id]
+            name = test_id if k == 1 else f"{test_id}_r{k}"
+            args = (["--scenario", config.key, "--run-name", name]
+                    + switch_args(switches_for(test, config))
+                    + ([] if k == 1 else ["--repeat", str(k)])
+                    + ["--results-dir", results_dir])
+            out.append({
+                "id": run_id(config.key, name), "scenario": config.key,
+                "configuration": config.key, "run_name": name, "level": NORMAL,
+                "section": "6.7", "tag": "Test " + ", ".join(keys), "test": test.name,
+                "repeat": k, "args": args, "per_tick_args": tail,
+            })
     return out
 
 
@@ -168,13 +213,18 @@ def main(argv=None) -> int:
     p.add_argument("--timing", action="store_true",
                    help="keep only the fleet's timing run, its heavy-day base, e.g. "
                         f"{TIMING_RUN} (ignored with --only)")
+    p.add_argument("--scale", action="store_true",
+                   help="list section 6.7's Tests 7c and 7d instead (six servers, normal day, "
+                        f"{SCALE_REPEATS} repeats; --fleet, --levels and --sections are ignored)")
     p.add_argument("--results-dir", default="results")
     p.add_argument("--tick-time-limit", type=float, default=TICK_TIME_LIMIT_S)
     p.add_argument("--wall-time-limit", type=float, default=WALL_TIME_LIMIT_S)
     p.add_argument("--format", choices=("lines", "json", "matrix"), default="lines")
     a = p.parse_args(argv)
-    found = runs(a.fleet, _ids(a.levels), _ids(a.sections), results_dir=a.results_dir,
-                 tick_time_limit_s=a.tick_time_limit, wall_time_limit_s=a.wall_time_limit)
+    limits = dict(results_dir=a.results_dir, tick_time_limit_s=a.tick_time_limit,
+                  wall_time_limit_s=a.wall_time_limit)
+    found = (scale_runs(**limits) if a.scale
+             else runs(a.fleet, _ids(a.levels), _ids(a.sections), **limits))
     if a.only.strip():
         found = select(found, _ids(a.only))
     elif a.timing:

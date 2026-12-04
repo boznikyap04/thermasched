@@ -1023,11 +1023,13 @@ NO_RUN = (NOT_RUN_YET, NOT_APPLICABLE, NOT_IN_RELEASE)
 
 @dataclass(frozen=True)
 class RunInfo:
-    """What a run is: its configuration (None for another scenario), the tests it matches
-    and when it was made (for picking the newest of several matches)."""
+    """What a run is: its configuration (None for another scenario), the tests it matches,
+    when it was made (for picking the newest of several matches) and which solve of the same
+    inputs it is (6.7 solves some setups three times)."""
     config: ex.Configuration | None
     tests: tuple[ex.Test, ...]
     created: str
+    repeat: int = 1
 
     @property
     def config_key(self) -> str:
@@ -1043,8 +1045,9 @@ def run_info(ref: RunRef, summary: dict | None = None) -> RunInfo:
     if is_archive(ref.scenario):
         return RunInfo(None, (), created)
     scenario = (summary.get("scenario") or {}).get("name") or ref.scenario
-    config, tests = ex.identify(summary.get("settings") or {}, scenario)
-    return RunInfo(config, tuple(tests), created)
+    settings = summary.get("settings") or {}
+    config, tests = ex.identify(settings, scenario)
+    return RunInfo(config, tuple(tests), created, ex.repeat_of(settings))
 
 
 def run_infos(runs: list[RunRef]) -> dict[str, RunInfo]:
@@ -1064,8 +1067,9 @@ def run_long_title(info: RunInfo, ref: RunRef) -> str:
 
 def catalogue(runs: list[RunRef], infos: dict[str, RunInfo] | None = None
               ) -> dict[tuple[str, str], tuple[RunRef | None, list[RunRef]]]:
-    """(configuration key, test id) -> (the run used: the newest match, or None; every
-    match, oldest first), for every configuration and test."""
+    """(configuration key, test id) -> (the run used: the newest first solve, or None; every
+    match, oldest first), for every configuration and test. A later repeat of the same
+    inputs (6.7) is used only when the test has no first solve."""
     infos = infos if infos is not None else run_infos(runs)
     found: dict[tuple[str, str], list[tuple[str, RunRef]]] = {}
     for ref in runs:
@@ -1079,7 +1083,8 @@ def catalogue(runs: list[RunRef], infos: dict[str, RunInfo] | None = None
         for test in ex.TESTS:
             matches = [r for _, r in sorted(found.get((config.key, test.id), []),
                                             key=lambda m: m[0])]
-            out[(config.key, test.id)] = (matches[-1] if matches else None, matches)
+            firsts = [r for r in matches if infos[r.key].repeat == 1] or matches
+            out[(config.key, test.id)] = (firsts[-1] if firsts else None, matches)
     return out
 
 
@@ -1474,6 +1479,60 @@ def model_size_frame(table: pd.DataFrame) -> pd.DataFrame:
         "outcome": [outcome(r) for _, r in ran.iterrows()],
         "machine": ran["machine"],
     }).reset_index(drop=True)
+
+
+def scale_frame(runs: list[RunRef], infos: dict[str, RunInfo] | None = None) -> pd.DataFrame:
+    """Section 6.7, Tests 7c and 7d: one row per solve of each setup of ex.SCALE_SERIES on
+    the six-server normal day, the newest run of each (series, x, repeat). Columns: series,
+    x, test_id, repeat, periods, n_ticks_optimal, valid, outcome (an OUTCOMES key), the
+    CHAPTER6_COLUMNS of the run (jobs are n_workloads, the worst tick's gap mip_gap, the
+    model size that of the largest tick), and solve_min, wall_min, mean_tick_s,
+    longest_tick_s. The Base is a point of both series, so it has a row in each."""
+    infos = infos if infos is not None else run_infos(runs)
+    points = {tid: [(sr.key, x) for sr in ex.SCALE_SERIES for x, t in sr.points if t == tid]
+              for sr in ex.SCALE_SERIES for _, tid in sr.points}
+    rows = []
+    for ref in runs:
+        info = infos.get(ref.key)
+        if info is None or info.config is None or info.config.key != ex.SCALE_CONFIG:
+            continue
+        hits = [(t.id, points[t.id]) for t in info.tests if t.id in points]
+        if not hits:
+            continue
+        summary = load_summary(ref.path)
+        base = chapter6_row(ref, summary)
+        ticks = per_tick_info(summary) or {}
+        base.update(repeat=info.repeat, created=info.created,
+                    periods=(summary.get("scenario") or {}).get("T"),
+                    n_ticks_optimal=ticks.get("n_ticks_optimal"),
+                    valid=(summary.get("optimized") or {}).get("valid")
+                    if summary.get("has_optimized_schedule") else None)
+        for tid, at in hits:
+            for key, x in at:
+                rows.append(base | dict(series=key, x=x, test_id=tid))
+    cols = ["series", "x", "test_id", "repeat", "created", "periods", "n_ticks_optimal",
+            "valid", *CHAPTER6_COLUMNS]
+    frame = pd.DataFrame(rows, columns=cols)
+    if frame.empty:
+        return frame.assign(outcome=[], solve_min=[], wall_min=[], mean_tick_s=[],
+                            longest_tick_s=[])
+    frame = (frame.sort_values("created").drop_duplicates(["series", "x", "repeat"], keep="last")
+             .sort_values(["series", "x", "repeat"]).reset_index(drop=True))
+    num = lambda k: pd.to_numeric(frame[k], errors="coerce")   # noqa: E731
+    stuck = num("stuck_tick").notna()
+    cap = num("n_ticks_at_cap").fillna(0) > 0
+    return frame.assign(
+        outcome=np.where(stuck, "stuck", np.where(cap, "cap", "gap")),
+        solve_min=num("solve_time_s") / 60.0, wall_min=num("total_wall_s") / 60.0,
+        mean_tick_s=num("mean_tick_solve_s"), longest_tick_s=num("slowest_tick_solve_s"))
+
+
+def scale_spread(frame: pd.DataFrame, column: str) -> pd.DataFrame:
+    """Per (series, x) of ``scale_frame``: solves (how many), median, low and high of
+    ``column``, the guide's middle value and shortest-to-longest range."""
+    g = frame.groupby(["series", "x"], sort=True)[column]
+    return pd.DataFrame({"solves": g.count(), "median": g.median(), "low": g.min(),
+                         "high": g.max()}).reset_index()
 
 
 def _supply_fixed(settings: dict) -> float:
