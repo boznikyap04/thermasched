@@ -126,7 +126,7 @@ and run all cells again. The main groups:
 | `cfg["paths"]` | where the raw files are, where outputs go | file locations only |
 | `cfg["servers"]` | core-count regime, failed-sensor values, eligibility gates | `data/clean/servers.csv` |
 | `cfg["workloads"]` | slot length, dropped flavors, coverage and gap-filling limits, `impute_unmonitored` | `data/clean/workloads.csv`, `workload_usage.parquet` |
-| `servers10`, `fleets`, `levels` and `cfg["scenario"]` | the reference settings (fleet, horizon, load target, deadline slack, carbon intensity), then each scenario's changes to them | `scenarios/servers6_light`, `servers6`, `servers6_heavy` and `small` |
+| `servers10`, `fleets`, `levels` and `cfg["scenario"]` | the reference settings (fleet, horizon, load target, deadline slack, carbon intensity), then each scenario's changes to them | `scenarios/`: the 10-, 6- and 2-server fleets on each day, and `small` |
 | `cfg["scenario_constants"]` | constants changed for one scenario only (none as shipped) | that scenario's `params.json` |
 | `cfg["constants"]`, `cfg["cold_plate"]` | thesis constants, cold-plate resistance table | each scenario's `params.json` |
 
@@ -136,14 +136,13 @@ and run all cells again. The main groups:
 |---|---|---|
 | 1. Servers | `data/raw/UniMelb.csv` (R840), `data/raw/UniMelb_C6320.csv` (C6320) | `data/clean/servers.csv`, `cleaning_log_servers.csv` |
 | 2. Workloads | `data/raw/UFCG/servers_usage.csv`, `servers_specs.csv`, `flavors.csv` | `data/clean/workloads.csv`, `workload_usage.parquet`, `cleaning_log_workloads.csv` |
-| 3. Model inputs | the two cleaned tables | `scenarios/servers6_light/`, `servers6/`, `servers6_heavy/` and `small/`, by the rules in `scheduler/build.py` |
+| 3. Model inputs | the two cleaned tables | `scenarios/` for the 10-, 6- and 2-server fleets on each day (`servers6_light/`, `servers6/`, `servers6_heavy/`, ...) and `small/`, by the rules in `scheduler/build.py` |
 | 4. Checks | all outputs | nothing; every assertion must pass |
 
 Every scenario is the reference settings (`servers10`, the ten-server data center the
 thesis describes) with some values changed, recorded under `variant_of` in its
-`params.json`: `servers6` has six servers, and its light and heavy days a lower or higher
-load target. The 10- and 2-server fleets are one line each in `fleets`, added when they are
-run. Section 3 of the notebook has a table of what each one
+`params.json`: `servers6` has six servers and `servers2` two, and each fleet's light and heavy
+days a lower or higher load target. Each fleet is one line in `fleets`. Section 3 of the notebook has a table of what each one
 changes and which question it answers. Section 5 describes every output column. Each scenario folder gets
 `servers.csv`, `workloads.csv`, `carbon.csv`, `baseline_schedule.csv` and `params.json`.
 `scenarios/small_running/` is made from `small` rather than from the cleaned tables: five

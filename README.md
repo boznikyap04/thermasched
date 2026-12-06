@@ -68,15 +68,16 @@ The project has three parts, each with its own guide:
 |---|---|---|
 | **Cleaning notebook** | turns the raw datasets into cleaned tables and ready-to-solve scenarios | [`notebooks/README.md`](notebooks/README.md) |
 | **Solver** | builds the baseline, solves the MILP with HiGHS, writes the comparison to `results/`; runs step by step in `notebooks/solver.ipynb`, or a list of runs in `notebooks/batch.ipynb` | [`scheduler/README.md`](scheduler/README.md) |
-| **Dashboard** | browser app with the Chapter 6 results (6.1 to 6.5) and every output CSV | [`dashboard/README.md`](dashboard/README.md) |
+| **Dashboard** | browser app with the Chapter 6 results (6.1 to 6.5, and 6.7 model size) and every output CSV | [`dashboard/README.md`](dashboard/README.md) |
 
 ```
 raw data ──► notebooks/data_prep.ipynb ──► scenarios/ ──► scheduler (solver) ──► results/ ──► dashboard
 ```
 
 The scenarios are already in the repository, so you can run the solver right away.
-`results/` holds the per-tick runs of release 1.5.0, 6 and 10 servers on all three days, and
-the 6.5 runs of release 1.5.2 on 6 servers, some
+`results/` holds the per-tick runs of the MacBook re-run (releases 1.7.0 and 1.7.1: 6 and 10
+servers on all three days) and of release 1.8.0 (2 servers on all three days, and 6.7's Tests
+7c and 7d on 6 servers), some
 of which stopped at a stuck tick: see [`results/README.md`](results/README.md). The earlier
 whole-day results are in `archive/results_2026-10-25_whole_day/`. The cleaning notebook is only needed to
 change the data. From the raw data it rebuilds the scenarios in the repository byte for
@@ -187,6 +188,7 @@ Run every command from the repository root.
 │   ├── servers6/              the same fleet, normal day: peak 60 %
 │   ├── servers6_heavy/        the same fleet, heavy day: peak 85 %
 │   ├── servers10*/            10 servers (3 / 4 / 3 by tier), the same three days
+│   ├── servers2*/             2 servers (two mid, no cold plate), the same three days
 │   ├── *_swing/               each day with a deeper daily carbon swing (6.4)
 │   ├── small/                 3 servers (one per tier), 8 h: quick tests
 │   ├── small_running/         small + already-running workloads and a server outage

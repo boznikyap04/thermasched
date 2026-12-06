@@ -118,6 +118,7 @@ folders, and how to start a run from the browser.
 | `servers6` | 6 (2/2/2) | 257 | 288 periods | normal day: peak demand 60% (62% of memory, 48% of cores) |
 | `servers6_heavy` | 6 (2/2/2) | 370 | 288 periods | heavy day: peak demand 85% (86% of memory, 66% of cores) |
 | `servers10_light`, `servers10`, `servers10_heavy` | 10 (3/4/3) | 199, 414, 604 | 288 periods | the same three days on the ten-server fleet |
+| `servers2_light`, `servers2`, `servers2_heavy` | 2 (two mid) | 14, 31, 41 | 288 periods | the same three days on the two-server fleet (no cold plate) |
 | `small` | 3 (one per tier) | 158 | 96 periods (8 h, 12:00-20:00) | quick tests, debugging |
 | `small_running` | 3 | same as `small` | 96 periods | `small` with 5 workloads already running (B_i = 1) and server 3 down 15:00-16:00 (`availability.csv`), to exercise Eq. (11) and (29) |
 
@@ -140,9 +141,8 @@ for 2 GB per vCPU, so memory fills first and sets the load level. All scenarios 
 `notebooks/data_prep.ipynb` from one set of reference settings (`servers10`, the ten-server
 fleet of the thesis text), each with some values changed, recorded under `variant_of` in
 `params.json`. The notebook makes `small_running` from `small`
-(`build.build_running_variant`) and records it under `derived_from`. The 2-server fleet
-(`servers2*`) is added when it is run. The earlier scenarios
-(`thesis10`, `consolidated6`, `servers2` and their variants) had 516 GB per server and are in
+(`build.build_running_variant`) and records it under `derived_from`. The earlier scenarios
+(`thesis10`, `consolidated6`, an earlier `servers2` and their variants) had 516 GB per server and are in
 `archive/scenarios_516GB/`.
 
 One period is 5 minutes. Scenarios built in `notebooks/solver.ipynb` (see

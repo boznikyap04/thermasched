@@ -332,7 +332,8 @@ separate go.
 
 ## 6. Open items
 
-- When to add the 2-server fleet and the validation runs.
+- When to add the 2-server fleet and the validation runs. **The 2-server fleet: done**, run
+  in release 1.8.0 ([ADR 0004](adr/0004-model-size-zones-horizon-and-two-servers.md)).
 - Merge `pertick-servers10` (item 8) and release it; the version is not bumped there.
 - The tests that read whole-day runs (`tests/test_validate.py`) now skip; they need per-tick
   runs or a rewrite.

@@ -2,6 +2,7 @@
 
     uv run python tools/runlist.py                    # the 45 runs, one per line
     uv run python tools/runlist.py --fleet servers10  # the 45 runs of the 10-server fleet
+    uv run python tools/runlist.py --fleet servers2   # the 36 runs of the 2-server fleet
     uv run python tools/runlist.py --sections 6.1,6.2 # 18 runs (6.1 and 6.2)
     uv run python tools/runlist.py --sections 6.5     # 9 runs: 6.5's Models A, B and C (the Base)
     uv run python tools/runlist.py --format json      # the same, with every field
@@ -10,9 +11,9 @@
     uv run python tools/runlist.py --timing --format matrix   # the same: the timing run only
     uv run python tools/runlist.py --scale            # 6.7 Tests 7c and 7d: 21 runs, 3 repeats
 
-The runs (docs/PLAN.md §3): a fleet (servers6, or ``--fleet servers10``) on the light, normal
-and heavy day, every test of sections 6.1 to 6.5 that applies to the fleet (the first batch
-was 6.1 and 6.2 on servers6), each as one per-tick run in
+The runs (docs/PLAN.md §3): a fleet (servers6, ``--fleet servers10`` or ``--fleet servers2``)
+on the light, normal and heavy day, every test of sections 6.1 to 6.5 that applies to the
+fleet (the first batch was 6.1 and 6.2 on servers6), each as one per-tick run in
 ``<results-dir>/<scenario>/<test id>/``. 6.4 Test 3a (flat carbon) runs with ``--ci-flat``;
 6.4 Test 3b (deeper carbon swing) runs on the configuration's ``_swing`` scenario, so its
 folder is ``<scenario>_swing/s4_t3b_ci_swing/`` and is filed under the configuration's folder

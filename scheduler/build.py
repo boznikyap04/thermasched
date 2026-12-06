@@ -2,8 +2,8 @@
 
 ``build_scenario`` writes servers.csv, workloads.csv, carbon.csv, baseline_schedule.csv and
 params.json from a dict of scenario settings, the thesis constants and the cold-plate table.
-``notebooks/data_prep.ipynb`` calls it for the scenarios of its Settings cell: the 6- and
-10-server fleets on a light, normal and heavy day, and ``small``.
+``notebooks/data_prep.ipynb`` calls it for the scenarios of its Settings cell: the 10-, 6- and
+2-server fleets on a light, normal and heavy day, and ``small``.
 
 The settings' ``fleet`` table has one row ``{model, f_MHz, zone, cold_plate}`` per server, in
 server order; the number of servers and zones follow from it. Each row gets a host of its

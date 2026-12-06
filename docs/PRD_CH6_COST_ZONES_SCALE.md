@@ -3,6 +3,10 @@
 **Status (2026-11-25):** approved by the owner, revision 3. Work starts on release 1.6.0 and the
 re-run's preparation; it stops before the MacBook batch starts. **6.6 (cost against carbon) is
 on hold** (§8). The decisions in §9 take their recommendation; W2 stays open.
+**Superseded in part:** for 6.7 Tests 7c and 7d (S1, D4, §6.2) and the 2-server fleet (7b, D3),
+by [ADR 0004](adr/0004-model-size-zones-horizon-and-two-servers.md): release 1.8.0 runs 3 and
+6 zones, the 6-, 12- and 18-hour day, three solves each, and the 2-server fleet; its 55 runs
+are in `results/`.
 **Source:** the thesis group's guide of 2026-11-23,
 [`references/thesisb_11-23.pdf`](references/thesisb_11-23.pdf), and the owner's requests of
 2026-11-25.

@@ -16,7 +16,9 @@ light, normal and heavy day: 36 runs), then 6.7 on six servers, normal day: thre
 one zone and the 6-, 12- and 18-hour day, each solved three times, and the Base (two zones,
 24 hours) and 6.1 Test 3 (one zone) twice more, their first solve being the 1.7.0 run on the
 site (19 runs): 55 runs. One run per line, its id and its command; a line can be removed or
-added by hand. The 1.7.0 list stays in ``logs/runs/v1.7.0/runlist.txt``.
+added by hand. The 1.7.0 list stays in ``logs/runs/v1.7.0/runlist.txt``. All 55 ran on
+2026-12-05 and 06 and are filed under ``results/``; each run's minutes are in
+``logs/runs/v1.8.0/batch.out``.
 
 Each run is solved with the project's Python (``uv run``, 3.12.13), under ``caffeinate -is``
 so the Mac stays awake, with the per-tick settings of every Chapter 6 run (60 s per tick,

@@ -51,6 +51,24 @@ every check passed. 90 runs in all, 85 finished and 5 stuck.
   slowdown) than the planner, which takes none, expected, and no longer fit before their
   deadlines.
 
+Then release 1.8.0 (`docs/adr/0004-model-size-zones-horizon-and-two-servers.md`): 55 runs on
+the same MacBook with the same settings, one at a time, 2026-12-05 and 06, about 10 hours
+(`logs/runs/v1.8.0/batch.out`). Their `summary.json` says `thermasched_version` 1.8.0 and
+`git_commit` d618c6b. All 55 finished, none stuck; every check passed. 145 runs in all, 140
+finished and 5 stuck.
+
+- 2 servers (`servers2_light`, `servers2`, `servers2_heavy`): 36 runs, every test of 6.1 to
+  6.5 that applies (no 6.2: no cold plate; 6.1 Tests 1 and 3 are one run, filed as Test 1),
+  1 to 2 minutes each, no tick at the cap. Carbon −14.0 to −15.1 % against the baseline on
+  the light day, −14.2 to −16.2 % on the normal day, −14.3 to −16.9 % on the heavy day (6.1
+  Test 2, same-zone moves, and 6.4 Test 1, no moves, save the least). 6.1 Test 1 has the
+  Base's schedule on every day.
+- 6.7 Tests 7c and 7d, 6 servers, normal day: 19 solves (`<test id>`, `_r2`, `_r3`; the first
+  solve of the Base and of 6.1 Test 3 is their 1.7.0 run). 7c: 3-9 ticks at the cap, carbon
+  −13.9 to −14.1 %. 7d: carbon −11.9 % (6 hours), −13.2 % (12 hours), −13.5 to −13.6 %
+  (18 hours), 0-6 ticks at the cap. On a shorter day the check that the baseline rule gives
+  `baseline_schedule.csv` does not apply (that file is the full day's); the others passed.
+
 **Stuck runs are results.** A per-tick run stops at the first tick it cannot plan and keeps
 `summary.json` (`per_tick.stuck` names the tick and the limit), `ticks.csv` and
 `partial_schedule.csv` (the workloads started before that tick), with no `optimized/` folder.

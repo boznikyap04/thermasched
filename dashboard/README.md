@@ -104,15 +104,15 @@ site names that run "Base", noting that it is Model C in 6.5: the overview has o
 longest completion time, waiting and execution time; missed deadlines; the highest
 temperature, the server periods above the 75 °C slowdown onset and above the thermal cap,
 and the lowest DPF. Its per-server table opens on the workloads each server ran. A test
-without a run (6.5 on 10 servers, until it is run there) shows as
-*not run yet*, with "–" for its measures.
+without a run shows as *not run yet*, with "–" for its measures.
 
 Every comparison is with the Base test of the same scenario and configuration, shared by
 every section. Cold plates are on in every run, so the Base has both cooling systems
 optimized and is also 6.2's reference. The
 heuristic baseline schedule each run also writes (`baseline/`) is on *Output files* only.
 A test can end with the same optimized schedule as the Base (in the per-tick runs, 6.1
-Test 1 on the light day), so their charts look the same; the scenario page and *Test charts*
+Tests 1 and 3 on the six-server light day; on 2 servers, 6.1 Test 1 on every day and most
+tests on the light day), so their charts look the same; the scenario page and *Test charts*
 say when that happens. For a per-tick run, *Test charts* also shows the solve time of every
 tick and how many stopped at the per-tick cap.
 
