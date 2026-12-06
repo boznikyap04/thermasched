@@ -49,10 +49,10 @@ def test_overview():
     assert at.dataframe
     assert any(data.cold_plate_server_text() in c.value for c in at.caption)
     assert not any("MHz" in c.value for c in at.caption)
-    # the 2-server fleet has no run in this release, and says so
-    assert any("Not run in this release: 2 servers (every load level)" in c.value for c in at.caption)
+    # every fleet has runs (the 2-server fleet since the 1.8.0 batch)
+    assert not any("Not run in this release" in c.value for c in at.caption)
     grid = at.dataframe[0].value.set_index("Test")
-    assert grid["2 · heavy"].isin(["–", "n/a"]).all()
+    assert not grid["2 · heavy"].isin(["–", "·"]).any()
     # a configuration in the release: "·" (not run yet) exactly where a test has no run;
     # every test of 6.1 to 6.5 has its run on the heavy day
     from dashboard.views import chapter6
@@ -307,8 +307,25 @@ def test_section_page_with_stuck_runs():
                    for c in at.caption)
 
 
+@pytest.fixture
+def without_two_servers(tmp_path, monkeypatch):
+    """The site's results folder without the 2-server runs, as before the 1.8.0 batch."""
+    for d in data.RESULTS_DIR.iterdir():
+        if not d.name.startswith("servers2"):
+            (tmp_path / d.name).symlink_to(d)
+    monkeypatch.setattr(data, "RESULTS_DIR", tmp_path)
+
+
+def test_overview_names_a_fleet_not_run_in_this_release(without_two_servers):
+    at = _page("from dashboard.views import chapter6\nchapter6.render()").run()
+    _ok(at)
+    assert any("Not run in this release: 2 servers (every load level)" in c.value for c in at.caption)
+    grid = at.dataframe[0].value.set_index("Test")
+    assert grid["2 · heavy"].isin(["–", "n/a"]).all()
+
+
 @pytest.mark.parametrize("key", [s.key for s in ex.SECTIONS])
-def test_a_configuration_not_run_in_this_release(key):
+def test_a_configuration_not_run_in_this_release(key, without_two_servers):
     at = _section(key)
     at.session_state["config"] = "servers2"
     at.session_state["level"] = "heavy"

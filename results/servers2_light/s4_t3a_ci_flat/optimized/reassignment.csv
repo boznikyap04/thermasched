@@ -1,0 +1,15 @@
+i,workload_id,type,B_running,original_server,original_zone,final_server,final_zone,reassigned,cross_zone,reason
+1,w0427,time_sensitive,0,1,1,1,1,0,0,kept
+2,w0428,time_sensitive,0,2,2,1,1,1,1,less IT energy for its work
+3,w0364,delay_tolerant,0,1,1,1,1,0,0,kept
+4,w0147,delay_tolerant,0,1,1,1,1,0,0,kept
+5,w0501,delay_tolerant,0,1,1,2,2,1,1,cooler server
+6,w0192,delay_tolerant,0,1,1,2,2,1,1,cooler server
+7,w0265,delay_tolerant,0,2,2,1,1,1,1,less IT energy for its work
+8,w0653,delay_tolerant,0,1,1,2,2,1,1,cooler server
+9,w0221,delay_tolerant,0,1,1,1,1,0,0,kept
+10,w0357,delay_tolerant,0,1,1,1,1,0,0,kept
+11,w0115,delay_tolerant,0,1,1,2,2,1,1,cooler server
+12,w0190,delay_tolerant,0,1,1,1,1,0,0,kept
+13,w0338,delay_tolerant,0,1,1,2,2,1,1,cooler server
+14,w0368,delay_tolerant,0,2,2,1,1,1,1,less IT energy for its work

@@ -1,0 +1,112 @@
+0 of 55 runs done; 55 to run, one at a time.
+[1/55] servers2__base
+    done, 1 min; log logs/runs/v1.8.0/servers2__base.log
+[2/55] servers2_light__base
+    done, 1 min; log logs/runs/v1.8.0/servers2_light__base.log
+[3/55] servers2_heavy__base
+    done, 1 min; log logs/runs/v1.8.0/servers2_heavy__base.log
+[4/55] servers2_light__s1_t1_zones
+    done, 1 min; log logs/runs/v1.8.0/servers2_light__s1_t1_zones.log
+[5/55] servers2__s1_t1_zones
+    done, 1 min; log logs/runs/v1.8.0/servers2__s1_t1_zones.log
+[6/55] servers2_heavy__s1_t1_zones
+    done, 1 min; log logs/runs/v1.8.0/servers2_heavy__s1_t1_zones.log
+[7/55] servers2_light__s1_t2_same_zone
+    done, 1 min; log logs/runs/v1.8.0/servers2_light__s1_t2_same_zone.log
+[8/55] servers2__s1_t2_same_zone
+    done, 1 min; log logs/runs/v1.8.0/servers2__s1_t2_same_zone.log
+[9/55] servers2_heavy__s1_t2_same_zone
+    done, 1 min; log logs/runs/v1.8.0/servers2_heavy__s1_t2_same_zone.log
+[10/55] servers2_light__s3_t1_hmin_high
+    done, 1 min; log logs/runs/v1.8.0/servers2_light__s3_t1_hmin_high.log
+[11/55] servers2__s3_t1_hmin_high
+    done, 1 min; log logs/runs/v1.8.0/servers2__s3_t1_hmin_high.log
+[12/55] servers2_heavy__s3_t1_hmin_high
+    done, 1 min; log logs/runs/v1.8.0/servers2_heavy__s3_t1_hmin_high.log
+[13/55] servers2_light__s3_t2_hmin_med
+    done, 1 min; log logs/runs/v1.8.0/servers2_light__s3_t2_hmin_med.log
+[14/55] servers2__s3_t2_hmin_med
+    done, 1 min; log logs/runs/v1.8.0/servers2__s3_t2_hmin_med.log
+[15/55] servers2_heavy__s3_t2_hmin_med
+    done, 1 min; log logs/runs/v1.8.0/servers2_heavy__s3_t2_hmin_med.log
+[16/55] servers2_light__s3_t3_hmin_low
+    done, 1 min; log logs/runs/v1.8.0/servers2_light__s3_t3_hmin_low.log
+[17/55] servers2__s3_t3_hmin_low
+    done, 1 min; log logs/runs/v1.8.0/servers2__s3_t3_hmin_low.log
+[18/55] servers2_heavy__s3_t3_hmin_low
+    done, 1 min; log logs/runs/v1.8.0/servers2_heavy__s3_t3_hmin_low.log
+[19/55] servers2_light__s4_t1_no_moves
+    done, 1 min; log logs/runs/v1.8.0/servers2_light__s4_t1_no_moves.log
+[20/55] servers2__s4_t1_no_moves
+    done, 1 min; log logs/runs/v1.8.0/servers2__s4_t1_no_moves.log
+[21/55] servers2_heavy__s4_t1_no_moves
+    done, 1 min; log logs/runs/v1.8.0/servers2_heavy__s4_t1_no_moves.log
+[22/55] servers2_light__s4_t2_blind
+    done, 1 min; log logs/runs/v1.8.0/servers2_light__s4_t2_blind.log
+[23/55] servers2__s4_t2_blind
+    done, 1 min; log logs/runs/v1.8.0/servers2__s4_t2_blind.log
+[24/55] servers2_heavy__s4_t2_blind
+    done, 2 min; log logs/runs/v1.8.0/servers2_heavy__s4_t2_blind.log
+[25/55] servers2_light__s4_t3a_ci_flat
+    done, 1 min; log logs/runs/v1.8.0/servers2_light__s4_t3a_ci_flat.log
+[26/55] servers2__s4_t3a_ci_flat
+    done, 2 min; log logs/runs/v1.8.0/servers2__s4_t3a_ci_flat.log
+[27/55] servers2_heavy__s4_t3a_ci_flat
+    done, 2 min; log logs/runs/v1.8.0/servers2_heavy__s4_t3a_ci_flat.log
+[28/55] servers2_light_swing__s4_t3b_ci_swing
+    done, 1 min; log logs/runs/v1.8.0/servers2_light_swing__s4_t3b_ci_swing.log
+[29/55] servers2_swing__s4_t3b_ci_swing
+    done, 1 min; log logs/runs/v1.8.0/servers2_swing__s4_t3b_ci_swing.log
+[30/55] servers2_heavy_swing__s4_t3b_ci_swing
+    done, 1 min; log logs/runs/v1.8.0/servers2_heavy_swing__s4_t3b_ci_swing.log
+[31/55] servers2_light__s5_t1_no_wait
+    done, 1 min; log logs/runs/v1.8.0/servers2_light__s5_t1_no_wait.log
+[32/55] servers2__s5_t1_no_wait
+    done, 1 min; log logs/runs/v1.8.0/servers2__s5_t1_no_wait.log
+[33/55] servers2_heavy__s5_t1_no_wait
+    done, 1 min; log logs/runs/v1.8.0/servers2_heavy__s5_t1_no_wait.log
+[34/55] servers2_light__s5_t2_no_dpf
+    done, 1 min; log logs/runs/v1.8.0/servers2_light__s5_t2_no_dpf.log
+[35/55] servers2__s5_t2_no_dpf
+    done, 1 min; log logs/runs/v1.8.0/servers2__s5_t2_no_dpf.log
+[36/55] servers2_heavy__s5_t2_no_dpf
+    done, 1 min; log logs/runs/v1.8.0/servers2_heavy__s5_t2_no_dpf.log
+[37/55] servers6__s7c_zones3
+    done, 49 min; log logs/runs/v1.8.0/servers6__s7c_zones3.log
+[38/55] servers6__s7c_zones6
+    done, 52 min; log logs/runs/v1.8.0/servers6__s7c_zones6.log
+[39/55] servers6__s7d_h6
+    done, 1 min; log logs/runs/v1.8.0/servers6__s7d_h6.log
+[40/55] servers6__s7d_h12
+    done, 4 min; log logs/runs/v1.8.0/servers6__s7d_h12.log
+[41/55] servers6__s7d_h18
+    done, 22 min; log logs/runs/v1.8.0/servers6__s7d_h18.log
+[42/55] servers6__s1_t3_one_zone_r2
+    done, 49 min; log logs/runs/v1.8.0/servers6__s1_t3_one_zone_r2.log
+[43/55] servers6__base_r2
+    done, 37 min; log logs/runs/v1.8.0/servers6__base_r2.log
+[44/55] servers6__s7c_zones3_r2
+    done, 45 min; log logs/runs/v1.8.0/servers6__s7c_zones3_r2.log
+[45/55] servers6__s7c_zones6_r2
+    done, 52 min; log logs/runs/v1.8.0/servers6__s7c_zones6_r2.log
+[46/55] servers6__s7d_h6_r2
+    done, 1 min; log logs/runs/v1.8.0/servers6__s7d_h6_r2.log
+[47/55] servers6__s7d_h12_r2
+    done, 5 min; log logs/runs/v1.8.0/servers6__s7d_h12_r2.log
+[48/55] servers6__s7d_h18_r2
+    done, 26 min; log logs/runs/v1.8.0/servers6__s7d_h18_r2.log
+[49/55] servers6__s1_t3_one_zone_r3
+    done, 51 min; log logs/runs/v1.8.0/servers6__s1_t3_one_zone_r3.log
+[50/55] servers6__base_r3
+    done, 38 min; log logs/runs/v1.8.0/servers6__base_r3.log
+[51/55] servers6__s7c_zones3_r3
+    done, 45 min; log logs/runs/v1.8.0/servers6__s7c_zones3_r3.log
+[52/55] servers6__s7c_zones6_r3
+    done, 46 min; log logs/runs/v1.8.0/servers6__s7c_zones6_r3.log
+[53/55] servers6__s7d_h6_r3
+    done, 1 min; log logs/runs/v1.8.0/servers6__s7d_h6_r3.log
+[54/55] servers6__s7d_h12_r3
+    done, 4 min; log logs/runs/v1.8.0/servers6__s7d_h12_r3.log
+[55/55] servers6__s7d_h18_r3
+    done, 22 min; log logs/runs/v1.8.0/servers6__s7d_h18_r3.log
+Every run is done. Next: uv run python tools/macbook_rerun.py --install

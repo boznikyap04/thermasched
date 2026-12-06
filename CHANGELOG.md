@@ -18,7 +18,7 @@ run.
 
 **Re-run:** nothing for the runs already made: the model is that of 1.7.1, and a run without
 the two new settings solves as before. Replace the notebooks to get the 2-server scenarios and
-the settings. The 55 new runs are prepared, not made yet
+the settings. The 55 new runs are on the site
 (`docs/adr/0004-model-size-zones-horizon-and-two-servers.md`).
 
 - **6.7, number of cooling zones (Test 7c)**, as in the group's guide of 2026-12-04: six
@@ -42,11 +42,14 @@ the settings. The 55 new runs are prepared, not made yet
   cleaning notebook's settings. Every test of 6.1 to 6.5 that applies: 36 runs (no 6.2;
   6.1 Tests 1 and 3 are one run, since both put the two servers in one zone). 6.7's server
   comparison (7b) then has 2, 6 and 10 servers.
-- **The batch, prepared:** `logs/runs/v1.8.0/runlist.txt` lists 55 runs, the 2-server
-  timing run first, then the other 2-server runs, then 6.7 repeat by repeat (19 runs: the
-  first solve of the Base and 6.1 Test 3 is their 1.7.0 run). `tools/macbook_rerun.py` runs
-  them one at a time on the MacBook, as in 1.7.0; `tools/runlist.py --scale` lists 6.7's
-  runs. Nothing is run yet.
+- **The batch:** `logs/runs/v1.8.0/runlist.txt` lists 55 runs, the 2-server timing run
+  first, then the other 2-server runs, then 6.7 repeat by repeat (19 runs: the first solve of
+  the Base and 6.1 Test 3 is their 1.7.0 run). `tools/macbook_rerun.py` ran them one at a
+  time on the MacBook, as in 1.7.0 (2026-12-05 and 06; `tools/runlist.py --scale` lists
+  6.7's runs). All 55 finished with every check passed, none stuck: each 2-server run took 1
+  to 2 minutes; on six servers a 7c run took 37 to 52 minutes and a 7d run 1 (6 hours), 4 to
+  5 (12 hours) or 22 to 26 minutes (18 hours). The site now shows the 2-server fleet on every
+  page, and 6.7 has all 12 solves of 7c and of 7d.
 
 ## 1.7.1 (2026-12-01)
 

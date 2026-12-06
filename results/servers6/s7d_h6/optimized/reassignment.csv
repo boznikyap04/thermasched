@@ -1,0 +1,43 @@
+i,workload_id,type,B_running,original_server,original_zone,final_server,final_zone,reassigned,cross_zone,reason
+1,w0345,delay_tolerant,0,1,1,3,1,1,0,faster server; less IT energy for its work
+2,w0605,time_sensitive,0,2,2,1,1,1,1,less IT energy for its work
+3,w0460,delay_tolerant,0,3,1,3,1,0,0,kept
+4,w0142,delay_tolerant,0,4,2,4,2,0,0,kept
+5,w0542,delay_tolerant,0,5,1,3,1,1,0,less IT energy for its work
+6,w0566,delay_tolerant,0,6,2,3,1,1,1,less IT energy for its work
+7,w0005,delay_tolerant,0,1,1,2,2,1,1,cooler server
+8,w0589,delay_tolerant,0,2,2,1,1,1,1,less IT energy for its work
+9,w0371,delay_tolerant,0,2,2,1,1,1,1,less IT energy for its work
+10,w0735,time_sensitive,0,6,2,3,1,1,1,less IT energy for its work
+11,w0725,delay_tolerant,0,5,1,3,1,1,0,less IT energy for its work
+12,w0101,time_sensitive,0,6,2,3,1,1,1,less IT energy for its work
+13,w0102,delay_tolerant,0,2,2,4,2,1,0,faster server; less IT energy for its work
+14,w0427,time_sensitive,0,5,1,4,2,1,1,less IT energy for its work
+15,w0396,delay_tolerant,0,3,1,3,1,0,0,kept
+16,w0286,delay_tolerant,0,4,2,3,1,1,1,original server full at the chosen start
+17,w0397,delay_tolerant,0,5,1,4,2,1,1,less IT energy for its work
+18,w0398,delay_tolerant,0,6,2,3,1,1,1,less IT energy for its work
+19,w0548,delay_tolerant,0,1,1,3,1,1,0,faster server; less IT energy for its work
+20,w0727,delay_tolerant,0,2,2,4,2,1,0,faster server; less IT energy for its work
+21,w0364,delay_tolerant,0,5,1,4,2,1,1,less IT energy for its work
+22,w0462,delay_tolerant,0,3,1,3,1,0,0,kept
+23,w0035,delay_tolerant,0,4,2,3,1,1,1,original server full at the chosen start
+24,w0219,delay_tolerant,0,6,2,4,2,1,0,less IT energy for its work
+25,w0461,time_sensitive,0,2,2,1,1,1,1,less IT energy for its work
+26,w0103,time_sensitive,0,4,2,4,2,0,0,kept
+27,w0236,time_sensitive,0,2,2,4,2,1,0,faster server; less IT energy for its work
+28,w0244,delay_tolerant,0,3,1,2,2,1,1,cooler server
+29,w0095,delay_tolerant,0,3,1,5,1,1,0,faster server; cooler server
+30,w0251,delay_tolerant,0,2,2,4,2,1,0,faster server; less IT energy for its work
+31,w0056,time_sensitive,0,6,2,4,2,1,0,less IT energy for its work
+32,w0363,delay_tolerant,0,3,1,3,1,0,0,kept
+33,w0630,delay_tolerant,0,5,1,3,1,1,0,less IT energy for its work
+34,w0734,delay_tolerant,0,2,2,4,2,1,0,faster server; less IT energy for its work
+35,w0125,delay_tolerant,0,4,2,3,1,1,1,original server full at the chosen start
+36,w0468,delay_tolerant,0,4,2,4,2,0,0,kept
+37,w0469,delay_tolerant,0,4,2,4,2,0,0,kept
+38,w0549,delay_tolerant,0,1,1,4,2,1,1,faster server; less IT energy for its work; cooler server
+39,w0555,time_sensitive,0,1,1,4,2,1,1,faster server; less IT energy for its work; cooler server
+40,w0587,delay_tolerant,0,3,1,1,1,1,0,original server full at the chosen start; cooler server
+41,w0665,delay_tolerant,0,4,2,4,2,0,0,kept
+42,w0477,delay_tolerant,0,2,2,4,2,1,0,faster server; less IT energy for its work

@@ -1,0 +1,32 @@
+i,workload_id,type,B_running,original_server,original_zone,final_server,final_zone,reassigned,cross_zone,reason
+1,w0427,time_sensitive,0,1,1,1,1,0,0,kept
+2,w0428,time_sensitive,0,2,2,1,1,1,1,less IT energy for its work
+3,w0398,delay_tolerant,0,1,1,2,2,1,1,cooler server
+4,w0364,delay_tolerant,0,1,1,1,1,0,0,kept
+5,w0104,time_sensitive,0,1,1,1,1,0,0,kept
+6,w0147,delay_tolerant,0,2,2,1,1,1,1,less IT energy for its work
+7,w0441,time_sensitive,0,1,1,2,2,1,1,cooler server
+8,w0673,delay_tolerant,0,1,1,1,1,0,0,kept
+9,w0501,delay_tolerant,0,1,1,2,2,1,1,cooler server
+10,w0472,delay_tolerant,0,1,1,2,2,1,1,cooler server
+11,w0551,delay_tolerant,0,2,2,2,2,0,0,kept
+12,w0660,delay_tolerant,0,1,1,2,2,1,1,cooler server
+13,w0192,delay_tolerant,0,1,1,2,2,1,1,cooler server
+14,w0265,delay_tolerant,0,1,1,1,1,0,0,kept
+15,w0653,delay_tolerant,0,2,2,2,2,0,0,kept
+16,w0221,delay_tolerant,0,2,2,1,1,1,1,less IT energy for its work
+17,w0357,delay_tolerant,0,2,2,1,1,1,1,less IT energy for its work
+18,w0470,delay_tolerant,0,2,2,1,1,1,1,less IT energy for its work
+19,w0116,delay_tolerant,0,1,1,1,1,0,0,kept
+20,w0115,delay_tolerant,0,2,2,2,2,0,0,kept
+21,w0036,time_sensitive,0,2,2,2,2,0,0,kept
+22,w0160,time_sensitive,0,2,2,2,2,0,0,kept
+23,w0720,delay_tolerant,0,2,2,1,1,1,1,less IT energy for its work
+24,w0369,delay_tolerant,0,1,1,2,2,1,1,cooler server
+25,w0416,time_sensitive,0,1,1,1,1,0,0,kept
+26,w0190,delay_tolerant,0,1,1,1,1,0,0,kept
+27,w0338,delay_tolerant,0,2,2,2,2,0,0,kept
+28,w0449,time_sensitive,0,1,1,2,2,1,1,cooler server
+29,w0368,delay_tolerant,0,1,1,1,1,0,0,kept
+30,w0451,time_sensitive,0,1,1,1,1,0,0,kept
+31,w0644,delay_tolerant,0,1,1,1,1,0,0,kept
