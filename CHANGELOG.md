@@ -14,6 +14,30 @@ run.
   section 4 shows which scenarios differ from before), then solve again. The site warns when
   a run was solved on a different scenario build than the one it holds.
 
+## 1.10.0 (2026-12-11)
+
+**Re-run:** nothing. The optimized model is unchanged; replace the notebooks to get the new
+baseline rule (`docs/adr/0006-round-robin-baseline.md`, issue #5).
+
+- **A round-robin baseline** (`--baseline-rule round_robin`): workloads in arrival order,
+  servers in turns 1, 2, ..., back to 1. Each workload goes to the first server, from the next
+  in turn, with room for its cores and memory and available for its whole run; one without
+  room is skipped. If none has room on arrival, it starts at the earliest period one has.
+  Nothing is optimized and cooling stays fixed, as in the least-loaded baseline.
+- **Its own page on the site**, "Round-robin baseline", under Chapter 6. On 6 servers, normal
+  day, it puts the round-robin baseline beside the least-loaded baseline and the Base. The
+  round-robin baseline places all 257 workloads on arrival with no missed deadline: 31.22 kg
+  CO₂ and ₱764.98 of electricity, against 31.14 kg and ₱763.04 for the least-loaded baseline
+  and 26.76 kg and ₱657.76 for the Base.
+- **Every baseline records how long it took** to build (`baseline.build_time_s` in
+  `summary.json`): about 1 ms for either rule on 6 servers, against 3,493 s of solving for the
+  Base.
+- **Makespan** (start of the day to the last completion) is on the new page. On the 6-server
+  normal day it is 24 h for every schedule: a workload arriving at 20:00 runs 10 hours, to the
+  end of the day, whatever the schedule.
+- A run made with `--baseline-only` no longer stands for a test on the site, even with the
+  Base's settings: the Base stays the Base's run.
+
 ## 1.8.0 (2026-12-04)
 
 **Re-run:** nothing for the runs already made: the model is that of 1.7.1, and a run without
