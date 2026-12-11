@@ -528,11 +528,12 @@ def test_test_charts_offer_models_a_b_c_for_the_ablation():
 
 # -- round-robin baseline ---------------------------------------------------------------------
 
-def test_round_robin_page_compares_the_three_schedules():
+@pytest.mark.parametrize("config,level", [(c, lv) for c in CONFIGS for lv in LEVELS])
+def test_round_robin_page_compares_the_three_schedules(config, level):
     from dashboard.views import round_robin
     at = _page("from dashboard.views import round_robin\nround_robin.render()")
-    at.session_state["config"] = "servers6"
-    at.session_state["level"] = "normal"
+    at.session_state["config"] = config
+    at.session_state["level"] = level
     at.run()
     _ok(at)
     table = at.dataframe[0].value.set_index("Measure")
@@ -541,12 +542,3 @@ def test_round_robin_page_compares_the_three_schedules():
     assert table.loc["Unplaced workloads"].tolist() == ["0", "0", "0"]
     assert len(at.get("plotly_chart")) == 2          # its schedule and its temperatures
     assert any(round_robin.RULE in c.value for c in at.caption)
-
-
-def test_round_robin_page_on_a_configuration_without_its_run():
-    at = _page("from dashboard.views import round_robin\nround_robin.render()")
-    at.session_state["config"] = "servers10"
-    at.session_state["level"] = "normal"
-    at.run()
-    _ok(at)
-    assert "No round-robin run on 10 servers · normal day" in at.info[0].value

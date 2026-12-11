@@ -24,17 +24,20 @@ baseline rule (`docs/adr/0006-round-robin-baseline.md`, issue #5).
   in turn, with room for its cores and memory and available for its whole run; one without
   room is skipped. If none has room on arrival, it starts at the earliest period one has.
   Nothing is optimized and cooling stays fixed, as in the least-loaded baseline.
-- **Its own page on the site**, "Round-robin baseline", under Chapter 6. On 6 servers, normal
-  day, it puts the round-robin baseline beside the least-loaded baseline and the Base. The
-  round-robin baseline places all 257 workloads on arrival with no missed deadline: 31.22 kg
-  CO₂ and ₱764.98 of electricity, against 31.14 kg and ₱763.04 for the least-loaded baseline
-  and 26.76 kg and ₱657.76 for the Base.
+- **Its own page on the site**, "Round-robin baseline", under Chapter 6. For every fleet (2, 6
+  and 10 servers) and day (light, normal, heavy) it puts the round-robin baseline beside the
+  least-loaded baseline and the Base, from 18 baseline-only runs. On every one the round-robin
+  baseline places all workloads on arrival with no missed deadline, within 0.5 % of the
+  least-loaded baseline's carbon. On 6 servers, normal day: 31.22 kg CO₂ and ₱764.98 of
+  electricity, against 31.14 kg and ₱763.04 for the least-loaded baseline and 26.76 kg and
+  ₱657.76 for the Base.
 - **Every baseline records how long it took** to build (`baseline.build_time_s` in
   `summary.json`): about 1 ms for either rule on 6 servers, against 3,493 s of solving for the
   Base.
 - **Makespan** (start of the day to the last completion) is on the new page. On the 6-server
   normal day it is 24 h for every schedule: a workload arriving at 20:00 runs 10 hours, to the
-  end of the day, whatever the schedule.
+  end of the day, whatever the schedule. On the other days the two baselines finish after
+  22.2 to 24 h, and the Base always at 24 h.
 - A run made with `--baseline-only` no longer stands for a test on the site, even with the
   Base's settings: the Base stays the Base's run.
 

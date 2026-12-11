@@ -1,6 +1,7 @@
 # ADR 0006: A round-robin baseline, on a page of its own
 
-**Status:** Accepted, 2026-12-11 (the owner's request of that day, issue #5).
+**Status:** Accepted, 2026-12-11 (the owner's request of that day, issue #5). Extended the
+same day to every fleet and day (P3).
 **Source:** the client's "New scenario - round-robin baseline no opti", kept with its reading in
 [`docs/specs/2026-12-11-round-robin-baseline/spec.md`](../specs/2026-12-11-round-robin-baseline/spec.md),
 and the owner's answer of 2026-12-11: "just have a new section for it on the streamlit".
@@ -24,7 +25,8 @@ and the owner's answer of 2026-12-11: "just have a new section for it on the str
 | R3 | **Scheduling runtime is the time to build the schedule**, without the evaluation: `baseline.build_time_s` in every run's `summary.json` from this release. For the Base it is the solver's time over every tick. |
 | R4 | **Makespan is the last completion, from the start of the day**, computed by the site from `schedule.csv`; it is shown on the new page only. |
 | P1 | **The round-robin baseline has its own page** ("Round-robin baseline", under Chapter 6 in the sidebar), not a place in one of 6.1 to 6.7: it is a reference schedule, not a test of a section. It compares the round-robin baseline, the least-loaded baseline and the Base's optimized schedule. |
-| P2 | **Both baselines on that page come from baseline-only runs** of their rule (`results/servers6/baseline_round_robin`, `baseline_least_loaded`), so both have a recorded runtime. The least-loaded run gives the same schedule and figures as the Base run's own baseline (checked). A run with no solve (`solver` null in `summary.json`) stands for no test. |
+| P2 | **Both baselines on that page come from baseline-only runs** of their rule (`results/<configuration>/baseline_round_robin`, `baseline_least_loaded`), so both have a recorded runtime. The least-loaded run gives the same schedule and figures as the Base run's own baseline (checked on every configuration). A run with no solve (`solver` null in `summary.json`) stands for no test. |
+| P3 | **Every fleet and day has both runs**: 2, 6 and 10 servers on the light, normal and heavy day, 18 runs (the owner, 2026-12-11: "can we do this for all server types? 2/6/10 on low normal high?"). The client asked only for 6 servers, normal day; the page opens on whichever configuration is picked. |
 
 ## 3. Consequences
 
@@ -32,6 +34,6 @@ and the owner's answer of 2026-12-11: "just have a new section for it on the str
   runtime from its own run.
 - On the 6-server normal day makespan is 24 h for every schedule: a workload arriving at 20:00
   runs 10 hours, to the end of the day. It cannot tell these schedules apart on this day.
-- The page shows only the 6-server normal day; another configuration says it has no
-  round-robin run. A run of the same rule on another scenario would appear without code
-  changes.
+- On every fleet and day the round-robin baseline places every workload on arrival, with no
+  missed deadline, and lands within 0.5 % of the least-loaded baseline's carbon (2 to 10
+  servers, light to heavy day).
