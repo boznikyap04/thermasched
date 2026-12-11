@@ -356,7 +356,9 @@ def run(settings: RunSettings, *, scenarios_dir="scenarios", results_dir="result
     checks: dict = {}
 
     # baseline
+    built_at = time.perf_counter()
     base_sched = build_baseline(scenario, settings)
+    baseline_build_s = time.perf_counter() - built_at
     if settings.baseline_rule == "least_loaded" and scenario.T != base_T:
         checks["least_loaded_reproduces_baseline_schedule_csv"] = {
             "passed": None, "not_applicable": f"the day is cut to {scenario.T} of {base_T} "
@@ -421,7 +423,7 @@ def run(settings: RunSettings, *, scenarios_dir="scenarios", results_dir="result
     summary = write_results(
         out_dir, scenario, settings, original, base_sched, base_eval,
         result.schedule if result else None, opt_eval, result, infeasibility, checks,
-        made_with=made_with, per_tick=per_tick)
+        made_with=made_with, per_tick=per_tick, baseline_build_s=baseline_build_s)
     if not quiet:
         print(format_summary(summary))
         print("\n" + format_checks(checks))

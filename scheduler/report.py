@@ -446,8 +446,10 @@ def write_results(out_dir, scenario: Scenario, settings: RunSettings,
                   optimized_schedule: Schedule | None, optimized_eval: EvalResult | None,
                   solve_result: SolveResult | None, infeasibility: dict | None,
                   checks: dict, made_with: str = "command line",
-                  per_tick: dict | None = None) -> dict:
-    """``per_tick``: the per-tick block (scheduler/pertick.py) of a per-tick run."""
+                  per_tick: dict | None = None, baseline_build_s: float | None = None) -> dict:
+    """``per_tick``: the per-tick block (scheduler/pertick.py) of a per-tick run.
+    ``baseline_build_s``: wall-clock seconds the baseline rule took to build its schedule
+    (not the evaluation), written as ``baseline.build_time_s``."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -463,6 +465,7 @@ def write_results(out_dir, scenario: Scenario, settings: RunSettings,
                              optimized_eval if have_opt else None)
 
     base_side = _side(scenario, baseline_eval, baseline_schedule, original_server)
+    base_side["build_time_s"] = baseline_build_s
     opt_side = (_side(scenario, optimized_eval, optimized_schedule, original_server)
                 if have_opt else None)
     comparison = {}

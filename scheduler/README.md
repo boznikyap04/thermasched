@@ -10,7 +10,7 @@ repository root, after `uv sync` (see the [main README](../README.md#setup)).
 | `run.py` | command line: loads a scenario, runs baseline and optimizer, writes the results |
 | `io.py` | reads `scenarios/<name>/` and applies the command-line overrides |
 | `build.py` | writes a scenario folder from the cleaned tables in `data/clean/` (used by both notebooks) |
-| `baseline.py` | the baseline scheduling rules (`least_loaded`, `fastest_first`, `random`) |
+| `baseline.py` | the baseline scheduling rules (`least_loaded`, `fastest_first`, `random`, `round_robin`) |
 | `optimize.py` | builds and solves the MILP; diagnoses infeasibility |
 | `evaluate.py` | scores any schedule (carbon, energy, temperatures, every limit) |
 | `report.py` | writes `summary.json`, the per-period tables and the compliance tables |
@@ -154,7 +154,7 @@ One period is 5 minutes. Scenarios built in `notebooks/solver.ipynb` (see
 |---|---|---|
 | `--scenario` | `small` | folder under `scenarios/` |
 | `--run-name` | built from the switches | output folder under `results/<scenario>/` |
-| `--baseline-rule` | `least_loaded` | `least_loaded`, `fastest_first` or `random` (uses `--seed`) |
+| `--baseline-rule` | `least_loaded` | `least_loaded`, `fastest_first`, `random` (uses `--seed`) or `round_robin` (servers take turns 1, 2, ..., skipping a server without room) |
 | `--baseline-supply-temp` | `18` | the baseline's fixed CRAC supply air temperature, °C |
 | `--reassignment` | `free` | where the optimizer may move workloads: `free` (any server), `same_zone`, or `none` (baseline server) |
 | `--thermal-blind` | off | `placement = "thermal_blind"`: choose servers with server temperature left out, then solve start times and cooling on those servers with every thermal limit (two passes, the time limit split between them), for S4 T2 |
@@ -174,7 +174,7 @@ One period is 5 minutes. Scenarios built in `notebooks/solver.ipynb` (see
 | `--ci-flat` | off | carbon intensity held at the scenario's mean, for S4 T3 |
 | `--horizon-h H` | the whole day | cut the day to its first H hours, same periods, for 6.7 Test 7d. A workload stays if it arrives in the shorter day and still has a period of slack with its deadline moved to the day's end when it fell later; the others are left out. Run name `_h<H>` |
 | `--repeat K` | `1` | which solve of the same inputs this is (6.7 solves each setup three times); never changes the solve. Run name `_r<K>` |
-| `--baseline-only` | off | skip the optimized run |
+| `--baseline-only` | off | skip the optimized run. Such a run stands for no Chapter 6 test on the site; the round-robin page reads the baseline-only runs of `round_robin` and `least_loaded` |
 | `--no-warm-start` | off | don't give the solver a starting schedule |
 | `--solver-log` | off | print the HiGHS log |
 | `--diagnosis-time-limit` | `120` | seconds per relaxed re-solve when the model is infeasible |
@@ -191,6 +191,8 @@ Each run folder contains:
 
 - `summary.json`: settings, totals (carbon, IT/CRAC/cold-plate energy, waits,
   temperatures), the baseline-vs-optimized comparison, solver status and gap, and checks.
+  `baseline.build_time_s` is the wall-clock time the baseline rule took to build its
+  schedule, without the evaluation (since release 1.10.0).
   Its `provenance` block says what made the run: the release (`scheduler/version.py`), the
   layout version of the file (`schema_version`), where it was made (command line, notebook,
   batch notebook, dashboard), when, the git commit for a run made in the repository, the

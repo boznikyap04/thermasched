@@ -4,7 +4,8 @@
 
 Reads the run outputs under results/<configuration>/<run>/ and shows the five Chapter 6
 scenarios (6.1 to 6.5) for 10, 6 and 2 servers, model size against solve time (6.7), the
-charts and key results of each test against its Base, and every output CSV as it is.
+round-robin baseline, the charts and key results of each test against its Base, and every
+output CSV as it is.
 Read-only.
 """
 
@@ -45,7 +46,7 @@ def _drop_stale_modules() -> None:
 
 _drop_stale_modules()
 
-from dashboard.views import chapter6, detail, files, scale, section  # noqa: E402
+from dashboard.views import chapter6, detail, files, round_robin, scale, section  # noqa: E402
 from scheduler import experiments as ex  # noqa: E402
 from scheduler.version import VERSION  # noqa: E402
 
@@ -68,6 +69,8 @@ def main() -> None:
             # 6.6 (electricity cost against carbon) is on hold; 6.7 reads the runs above
             st.Page(scale.render, title=f"6.7 {scale.SHORT_TITLE}", icon=scale.ICON,
                     url_path="section-6-7"),
+            st.Page(round_robin.render, title=round_robin.SHORT_TITLE, icon=round_robin.ICON,
+                    url_path="round-robin"),
         ],
         "Test charts": [
             st.Page(detail.render, title="Charts and key results", icon=":material/monitoring:",

@@ -1047,6 +1047,8 @@ def run_info(ref: RunRef, summary: dict | None = None) -> RunInfo:
     scenario = (summary.get("scenario") or {}).get("name") or ref.scenario
     settings = summary.get("settings") or {}
     config, tests = ex.identify(settings, scenario)
+    if summary.get("solver") is None:   # baseline only (--baseline-only): it stands for no test
+        tests = []
     return RunInfo(config, tuple(tests), created, ex.repeat_of(settings))
 
 
@@ -1219,7 +1221,8 @@ SECTION_MEASURES = {
 def schedule_times(schedule_csv: str | Path, dt_seconds: float) -> dict:
     """Waiting time (start - arrival), execution time (end - start) and time from arrival to
     completion (end - arrival), the end being exclusive, in minutes, over the placed workloads
-    of one schedule.csv."""
+    of one schedule.csv; and the makespan, from the start of the day to the last completion,
+    in hours."""
     df = pd.read_csv(schedule_csv)
     placed = df[df["placed"] == 1] if "placed" in df else df.dropna(subset=["start"])
     per_min = dt_seconds / 60.0
@@ -1233,6 +1236,8 @@ def schedule_times(schedule_csv: str | Path, dt_seconds: float) -> dict:
         exec_mean_min=run.mean() if len(placed) else nan,
         turnaround_mean_min=turn.mean() if len(placed) else nan,
         turnaround_max_min=turn.max() if len(placed) else nan,
+        makespan_h=(placed["finish"].astype(float).max() - 1) * dt_seconds / 3600.0
+        if len(placed) else nan,
         n_unplaced=int(len(df) - len(placed)))
 
 
@@ -1260,8 +1265,16 @@ def chapter6_row(ref: RunRef, summary: dict) -> dict:
                                                  stuck_after_last_tick(stuck, ticks)))
     if not summary.get("has_optimized_schedule"):
         return row
-    opt = summary.get("optimized") or {}
-    tot, met = opt.get("totals") or {}, opt.get("metrics") or {}
+    row.update(schedule_figures(summary, ref.path, "optimized"))
+    return row
+
+
+def schedule_figures(summary: dict, run_dir: str | Path, variant: str) -> dict:
+    """The Chapter 6 figures of one schedule of a run: ``variant`` is "optimized" or
+    "baseline"."""
+    row: dict = {}
+    side = summary.get(variant) or {}
+    tot, met = side.get("totals") or {}, side.get("metrics") or {}
     zones = list(tot.get("E_crac_by_zone_kWh") or [])
     n = tot.get("n_workloads") or (summary.get("scenario") or {}).get("I")
     e_cp, e_crac = tot.get("E_cp_kWh"), tot.get("E_crac_kWh")
@@ -1282,24 +1295,102 @@ def chapter6_row(ref: RunRef, summary: dict) -> dict:
         n_periods_above_dvfs=met.get("periods_above_dvfs"),
         n_periods_above_cap=met.get("periods_above_cap"),
     )
-    used = electricity_water(summary, ref.path)
-    if "optimized" in used.index:
-        opt_use = used.loc["optimized"]
-        row.update(cost_php=opt_use["cost_E_total_php"], water_pumped_L=opt_use["water_pumped_L"],
-                   water_used_L=opt_use["water_used_L"], water_cost_php=opt_use["water_cost_php"])
+    used = electricity_water(summary, run_dir)
+    if variant in used.index:
+        use = used.loc[variant]
+        row.update(cost_php=use["cost_E_total_php"], water_pumped_L=use["water_pumped_L"],
+                   water_used_L=use["water_used_L"], water_cost_php=use["water_cost_php"])
     dt = (summary.get("scenario") or {}).get("dt_seconds", 300.0)
     for key, col in (("mean_wait_RT", "wait_ts_mean_min"), ("mean_wait_DT", "wait_dt_mean_min")):
         if tot.get(key) is not None:
             row[col] = float(tot[key]) * float(dt) / 60.0
-    schedule = Path(ref.path) / "optimized" / "schedule.csv"
+    schedule = Path(run_dir) / variant / "schedule.csv"
     if schedule.is_file():
         row.update(schedule_times(schedule, float(dt)))
-    sp_path = Path(ref.path) / "optimized" / "server_period.csv"
+    sp_path = Path(run_dir) / variant / "server_period.csv"
     if sp_path.is_file():
         sp = pd.read_csv(sp_path, usecols=["utilization", "headroom_C", "DPF"])
         row.update(util_mean_pct=float(sp["utilization"].mean()) * 100.0,
                    H_mean_C=float(sp["headroom_C"].mean()), DPF_min=float(sp["DPF"].min()))
     return row
+
+
+# ---------------------------------------------------------------------------
+# Round-robin baseline (docs/specs/2026-12-11-round-robin-baseline): its own page
+# ---------------------------------------------------------------------------
+
+# The schedules the page compares, in its order: key -> column heading. The two baselines come
+# from baseline-only runs of their rule; the Base's optimized schedule from the Base's run.
+ROUND_ROBIN_SCHEDULES = {"round_robin": "Round-robin baseline",
+                         "least_loaded": "Least-loaded baseline",
+                         "base": "Base (optimized)"}
+BASELINE_RULES = ("round_robin", "least_loaded")
+# What the page measures (the client's list), in its order: key -> header.
+ROUND_ROBIN_MEASURES = {
+    "carbon_kg": CHAPTER6_COLUMNS["carbon_kg"],
+    "E_IT_kWh": CHAPTER6_COLUMNS["E_IT_kWh"],
+    "E_crac_kWh": CHAPTER6_COLUMNS["E_crac_kWh"],
+    "E_cp_Wh": CHAPTER6_COLUMNS["E_cp_Wh"],
+    "E_total_kWh": CHAPTER6_COLUMNS["E_total_kWh"],
+    "cost_php": CHAPTER6_COLUMNS["cost_php"],
+    "wait_mean_min": CHAPTER6_COLUMNS["wait_mean_min"],
+    "wait_max_min": CHAPTER6_COLUMNS["wait_max_min"],
+    "turnaround_mean_min": CHAPTER6_COLUMNS["turnaround_mean_min"],
+    "turnaround_max_min": CHAPTER6_COLUMNS["turnaround_max_min"],
+    "makespan_h": "Makespan, start of the day to the last completion (h)",
+    "T_mean_C": CHAPTER6_COLUMNS["T_mean_C"],
+    "T_max_C": CHAPTER6_COLUMNS["T_max_C"],
+    "DPF_min": CHAPTER6_COLUMNS["DPF_min"],
+    "n_throttled_servers": CHAPTER6_COLUMNS["n_throttled_servers"],
+    "n_late": CHAPTER6_COLUMNS["n_late"],
+    "n_unplaced": CHAPTER6_COLUMNS["n_unplaced"],
+    "runtime_s": "Scheduling runtime (s)",
+}
+
+
+def baseline_runs(runs: list[RunRef], config: ex.Configuration,
+                  infos: dict[str, RunInfo] | None = None) -> dict[str, RunRef]:
+    """Rule of BASELINE_RULES -> the newest baseline-only run of the configuration with it."""
+    infos = infos if infos is not None else run_infos(runs)
+    found: dict[str, tuple[str, RunRef]] = {}
+    for ref in runs:
+        info = infos.get(ref.key)
+        if info is None or info.config is None or info.config.key != config.key:
+            continue
+        summary = load_summary(ref.path)
+        rule = (summary.get("settings") or {}).get("baseline_rule", "least_loaded")
+        if summary.get("solver") is None and rule in BASELINE_RULES \
+                and info.created >= found.get(rule, ("", None))[0]:
+            found[rule] = (info.created, ref)
+    return {rule: found[rule][1] for rule in BASELINE_RULES if rule in found}
+
+
+def round_robin_frame(runs: list[RunRef], config: ex.Configuration,
+                      infos: dict[str, RunInfo] | None = None) -> pd.DataFrame:
+    """One row per schedule of ROUND_ROBIN_SCHEDULES that has a run: schedule (its key),
+    run (folder), release and the ROUND_ROBIN_MEASURES. A baseline's runtime is the time its
+    rule took to build the schedule (not recorded before release 1.10.0); the Base's is the
+    solver's time over every tick."""
+    infos = infos if infos is not None else run_infos(runs)
+    found = baseline_runs(runs, config, infos)
+    base, _ = catalogue(runs, infos)[(config.key, "base")]
+    rows = []
+    for key in ROUND_ROBIN_SCHEDULES:
+        ref = base if key == "base" else found.get(key)
+        if ref is None:
+            continue
+        summary = load_summary(ref.path)
+        variant = "optimized" if key == "base" else "baseline"
+        if variant == "optimized" and not summary.get("has_optimized_schedule"):
+            continue
+        runtime = ((summary.get("solver") or {}).get("solve_time_s") if key == "base"
+                   else (summary.get("baseline") or {}).get("build_time_s"))
+        row = dict(schedule=key, run=ref.name,
+                   release=provenance(summary).get("thermasched_version") or UNVERSIONED,
+                   runtime_s=runtime)
+        row.update(schedule_figures(summary, ref.path, variant))
+        rows.append(row)
+    return pd.DataFrame(rows, columns=["schedule", "run", "release", *ROUND_ROBIN_MEASURES])
 
 
 # Per-server figures of one schedule, for the Chapter 6 section detail: column -> header.

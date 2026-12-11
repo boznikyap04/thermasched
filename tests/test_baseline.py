@@ -131,11 +131,56 @@ def test_unplaceable_workload_is_none():
     servers = [srv(1, 2000.0, 4), srv(2, 3000.0, 4)]
     wls = [wl(1, 1, 8, 3, 2000.0), wl(2, 1, 2, 3, 2000.0)]
     sc = tiny_scenario(servers, wls)
-    for rule in ("least_loaded", "fastest_first", "random"):
+    for rule in ("least_loaded", "fastest_first", "random", "round_robin"):
         sched = build_baseline(sc, RunSettings(baseline_rule=rule))
         p = sched.placements[0]
         assert (p.i, p.server, p.start, p.end) == (1, None, None, None)
         assert sched.placements[1].server is not None
+
+
+
+def round_robin(sc):
+    return [(p.server, p.start) for p in
+            build_baseline(sc, RunSettings(baseline_rule="round_robin")).placements]
+
+
+def test_round_robin_gives_servers_turns_in_number_order_and_repeats():
+    servers = [srv(1, 2000.0, 8), srv(2, 2000.0, 8), srv(3, 2000.0, 8)]
+    sc = tiny_scenario(servers, [wl(i, i, 2, 3, 2000.0) for i in range(1, 6)])
+    assert round_robin(sc) == [(1, 1), (2, 2), (3, 3), (1, 4), (2, 5)]
+
+
+def test_round_robin_skips_a_server_without_room_and_continues_after_the_one_picked():
+    # server 2 has 2 cores: workload 2 (4 cores) skips it for server 3, and workload 3 then
+    # goes to server 1, the server after 3, not to server 2 whose turn was skipped
+    servers = [srv(1, 2000.0, 8), srv(2, 2000.0, 2), srv(3, 2000.0, 8)]
+    sc = tiny_scenario(servers, [wl(1, 1, 2, 3, 2000.0), wl(2, 2, 4, 3, 2000.0),
+                                 wl(3, 3, 2, 3, 2000.0)])
+    assert round_robin(sc) == [(1, 1), (3, 2), (1, 3)]
+
+
+def test_round_robin_starts_a_workload_at_its_earliest_feasible_period():
+    # both servers are full when workload 3 arrives; server 2 frees first (period 4), so it
+    # starts there, and the turn passes to server 1 for workload 4
+    servers = [srv(1, 2000.0, 4), srv(2, 2000.0, 4)]
+    sc = tiny_scenario(servers, [wl(1, 1, 4, 5, 2000.0), wl(2, 1, 4, 3, 2000.0),
+                                 wl(3, 1, 4, 3, 2000.0), wl(4, 12, 2, 3, 2000.0)])
+    assert round_robin(sc) == [(1, 1), (2, 1), (2, 4), (1, 12)]
+
+
+def test_round_robin_unplaced_workload_keeps_the_turn():
+    servers = [srv(1, 2000.0, 4), srv(2, 2000.0, 4)]
+    sc = tiny_scenario(servers, [wl(1, 1, 2, 3, 2000.0), wl(2, 2, 8, 3, 2000.0),
+                                 wl(3, 3, 2, 3, 2000.0)])
+    assert round_robin(sc) == [(1, 1), (None, None), (2, 3)]
+
+
+def test_round_robin_places_every_workload_of_the_six_server_normal_day_within_capacity():
+    sc = load_scenario("servers6")
+    sched = build_baseline(sc, RunSettings(scenario="servers6", baseline_rule="round_robin"))
+    assert all(p.server is not None for p in sched.placements)
+    assert [p.server for p in sched.placements[:7]] == [1, 2, 3, 4, 5, 6, 1]
+    assert_capacity(sc, sched)
 
 
 def test_run_must_fit_in_horizon():
