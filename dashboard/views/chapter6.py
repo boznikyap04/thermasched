@@ -36,7 +36,6 @@ COUNTS = [k for k in FORMATS if k.startswith("n_")] + ["stuck_tick"]
 # per-tick run, a tick stopped at the cap may be far from the best decision for what it saw.
 GAP_WARN = 0.05
 NOTES = (
-    "Airflow is not modelled, so in 6.2 the CRAC changes only its supply air temperature. "
     "Cold-plate pump electricity is in Wh because it is tiny. Waiting time is start minus "
     "arrival; execution time is completion minus start; completion time runs from arrival to "
     "the end of the last period; all three leave out unplaced workloads. Average headroom, "
@@ -113,11 +112,10 @@ def gap_warning(table: pd.DataFrame, where: str = "") -> None:
                    f"limit with a MIP gap above {GAP_WARN:.0%}. Differences against these runs "
                    "may be the solver's, not the model's.", icon=":material/hourglass_bottom:")
     if per_tick.any():
-        st.warning(f"Ticks stopped at the per-tick cap{where}: in {names(unproven[per_tick])}, "
-                   f"some ticks stopped at the cap with a MIP gap above {GAP_WARN:.0%}. The "
-                   "decisions of those ticks may not be the best for what they saw, so small "
-                   "differences against these runs may be the solver's, not the model's. Each "
-                   "test's page charts every tick.", icon=":material/hourglass_bottom:")
+        st.warning(f"Ticks stopped at the per-tick cap with a MIP gap above {GAP_WARN:.0%}{where}: "
+                   f"{names(unproven[per_tick])}. The decisions of those ticks may not be the best for what they saw, so small "
+                   "differences against these runs may be the solver's, not the model's. "
+                   "*Test charts* shows every tick.", icon=":material/hourglass_bottom:")
 
 
 def _run_names(rows: pd.DataFrame) -> list[str]:
@@ -260,9 +258,8 @@ def render() -> None:
                "tick): ✅ every tick solved to the requested gap · ⏱ ticks stopped at the "
                "per-tick cap (how many, and the worst tick's MIP gap). Runs planned for the "
                "whole day at once: ✅ proven best · ⏱ stopped at the time limit (with its MIP "
-               "gap). ⛔ stuck: the run stopped at that tick, with no schedule found within the "
-               "per-tick cap (one may exist), no valid schedule, or work left after the last "
-               "tick, and has no full-day result. "
+               "gap). ⛔ stuck at that tick, with no full-day result (*Stuck runs* further "
+               "down says why). "
                "❌ no valid schedule · **·** not run yet · **–** not run in this release · "
                "**n/a** not applicable: 6.1 Test 1 needs two "
                "servers of the same tier, 6.2 needs a server with a cold plate "

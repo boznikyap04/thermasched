@@ -124,7 +124,7 @@ def energy_bars(run: Run, pal: Palette) -> go.Figure:
                            showarrow=False, yanchor="bottom", font=dict(color=pal.ink2))
     style(fig, pal, height=380, time_axis=False, hovermode="closest")
     fig.update_layout(barmode="stack", bargap=0.55)
-    fig.update_yaxes(title_text="Energy over the horizon (kWh)", rangemode="tozero")
+    fig.update_yaxes(title_text="Electricity (kWh)", rangemode="tozero")
     return fig
 
 

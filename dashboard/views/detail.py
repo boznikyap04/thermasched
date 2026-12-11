@@ -44,8 +44,7 @@ SERVER_CHARTS = {
 # -- What was run --------------------------------------------------------------------------
 
 def _header(run: data.Run) -> None:
-    release = run.provenance.get("thermasched_version") or data.UNVERSIONED
-    st.caption(f"Run `results/{run.ref.key}` · release {release}")
+    st.caption(f"Run `results/{run.ref.key}`")
     with st.container(horizontal=True, gap="small"):
         for label, value in data.settings_badges(run.summary):
             st.badge(f"{label}: {value}", color="gray")
@@ -276,8 +275,7 @@ def _cost_water(run: data.Run, base: data.Run | None) -> None:
     with cols[1]:
         cost = used.loc["optimized", "water_cost_php"] if "optimized" in used.index else None
         st.metric("Water cost (₱)", cost if isinstance(cost, str) else state.fmt_num(cost, 2),
-                  border=True, help="The water used up times the water price. No water price "
-                                    "is set yet, and the closed loop uses no water up.")
+                  border=True, help="The water used up times the water price.")
     rows = []
     for key, label in data.ELECTRICITY_PARTS.items():
         row = {"Electricity": label}
@@ -290,9 +288,10 @@ def _cost_water(run: data.Run, base: data.Run | None) -> None:
     st.dataframe(table, hide_index=True, column_config={
         c: st.column_config.NumberColumn(c, format="%.3f" if "kWh" in c else "₱%.2f")
         for c in table.columns if c != "Electricity"})
-    water = " · ".join(f"{data.VARIANT_LABELS[v]}: {used.at[v, 'water_pumped_L']:,.1f} L pumped, "
-                       f"{used.at[v, 'water_used_L']:g} L used up" for v in used.index)
-    st.caption(f"Baseline: the least-loaded schedule; optimized: this test. Water, {water}. "
+    water = " · ".join(f"{data.VARIANT_LABELS[v]} {used.at[v, 'water_pumped_L']:,.1f} L"
+                       for v in used.index)
+    st.caption(f"Baseline: the least-loaded schedule; optimized: this test. Water pumped: "
+               f"{water}. "
                "The pumps use a fraction of a watt-hour a day, so their cost rounds to ₱0.00. "
                + data.COST_NOTE)
 
@@ -304,7 +303,8 @@ def _checks(run: data.Run) -> None:
         return
     failed = checks[checks["passed"] == False]  # noqa: E712 - None means not applicable
     n = len(checks)
-    title = (f"✅ All {n} self-checks passed" if failed.empty
+    title = ((f"✅ All {n} self-checks passed" if n > 1 else "✅ The self-check passed")
+             if failed.empty
              else f"❌ {len(failed)} of {n} self-checks failed: " + ", ".join(failed["label"]))
     with st.expander(title, expanded=not failed.empty):
         for _, c in checks.iterrows():
@@ -367,7 +367,7 @@ def _workloads(run: data.Run) -> None:
                f"{sch[sch['variant'] == first]['i'].nunique()} workloads. Each bar runs from "
                "the workload's start to its completion on its server; workloads running at "
                "once on a server get their own row. Hover a bar for its arrival, start, "
-               "completion, deadline and wait. The scenario page lists every workload's "
+               "completion, deadline and wait. The 6.1 and 6.4 pages list every workload's "
                "original and new server."
                + (" The Base's schedule is below this test's." if len(variants) > 1 else ""))
     for v in variants:
@@ -437,7 +437,7 @@ def _cooling(run: data.Run) -> None:
     cp = charts.cold_plate_servers(run)
     st.subheader("Cold plates")
     if not cp:
-        st.caption("Cold plates are off in this run. The tests of 6.2 have them on.")
+        st.caption("No server in this fleet has a cold plate.")
         return
     st.caption("The cold-plate decisions of the servers that have one: coolant inlet "
                "temperature and flow, chosen from the allowed settings.")
@@ -449,10 +449,9 @@ def _cooling(run: data.Run) -> None:
 
 def _energy(run: data.Run) -> None:
     pal = state.pal()
-    st.subheader("Energy by component")
-    st.caption("Energy over the horizon. Cold-plate pumps use so little (a fraction of a "
-               "watt-hour) that their slice does not show; the key results above have the "
-               "number.")
+    st.subheader("Electricity by component")
+    st.caption("Cold-plate pumps use too little (a fraction of a watt-hour) for their "
+               "slice to show; the key results above have the number.")
     state.chart(charts.energy_bars(run, pal), key="energy_bars")
     st.subheader("Carbon emissions per period")
     st.caption("Carbon is the energy of IT, CRAC and cold plates times the grid's carbon "
@@ -551,4 +550,4 @@ def render() -> None:
         _workloads(shown)
     note = run.summary.get("model_note")
     if note:
-        st.caption(f"ℹ️ Model note: {note}")
+        st.caption(f"Model note: {note}")

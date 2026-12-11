@@ -14,6 +14,19 @@ run.
   section 4 shows which scenarios differ from before), then solve again. The site warns when
   a run was solved on a different scenario build than the one it holds.
 
+## 1.10.1 (2026-12-11)
+
+**Re-run:** nothing. Only the site's wording changed.
+
+- **Plainer text on the site:** captions that repeated a heading, the table above them or a
+  note on the same page are shorter or gone. The tiles and the charts page say
+  "electricity" like the tables (Total, IT and CRAC electricity; Electricity by component).
+- **Fixes:** on the 2-server fleet the charts page says no server has a cold plate (it said
+  they were off). The self-checks have plain names, and a run with one check reads "The
+  self-check passed". The run's commit and file names are off the badges and captions. MIP
+  gap shows as 0.1 %. The per-tick columns read "Per-tick cap (s)", "Worst tick's MIP gap"
+  and "Solve time, all ticks (s)".
+
 ## 1.10.0 (2026-12-11)
 
 **Re-run:** nothing. The optimized model is unchanged; replace the notebooks to get the new
