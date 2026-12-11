@@ -608,10 +608,11 @@ def test_config_runs():
     from scheduler import experiments as ex
     # the run of each test that has one, in test order; a test without a run (6.5 on 10
     # servers, 6.1 Test 3 until the 1.7.0 re-run) is left out, and every other test of 6.1
-    # to 6.4 has its run
+    # to 6.4 has its run; then the runs of no test (the round-robin page's baselines)
     cat = data.catalogue(RUNS)
     ran = [t.id for t in ex.TESTS if cat[("servers10", t.id)][0] is not None]
-    assert [r.name for r in groups["servers10"]] == ran
+    assert [r.name for r in groups["servers10"]] == \
+        ran + ["baseline_least_loaded", "baseline_round_robin"]
     assert set(ran) >= {tid for s in ex.SECTIONS if s.key != "6.5" for _, tid in s.tests
                         if tid != "s1_t3_one_zone"}
     mixed = data.config_runs(RUNS + [r for r in ARCHIVED if r.scenario == "archive-small"])
@@ -941,7 +942,9 @@ def test_round_robin_page_reads_each_schedule_from_its_run():
     assert frame.at["base", "carbon_kg"] == pytest.approx(base["optimized"]["totals"]["carbon_kg"])
     assert frame.at["base", "runtime_s"] == base["solver"]["solve_time_s"]
     assert (frame["n_unplaced"] == 0).all()
-    assert data.round_robin_frame(RUNS, ex.configuration("servers10")).schedule.tolist() == ["base"]
+    for config in ex.CONFIGURATIONS:          # every fleet and day has both baselines and a Base
+        assert data.round_robin_frame(RUNS, config).schedule.tolist() == \
+            list(data.ROUND_ROBIN_SCHEDULES), config.key
 
 
 def test_makespan_is_the_last_completion_counted_from_the_start_of_the_day(tmp_path):

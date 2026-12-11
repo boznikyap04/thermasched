@@ -101,7 +101,7 @@ def render() -> None:
     runs, infos = state.discover_runs(), state.run_infos()
     found = data.baseline_runs(runs, config, infos)
     if "round_robin" not in found:
-        st.info(f"No round-robin run on {config.label}. It is run on 6 servers, normal day.")
+        st.info(f"No round-robin run on {config.label} yet.")
         return
     _table(data.round_robin_frame(runs, config, infos))
     run = state.load_run(found["round_robin"])

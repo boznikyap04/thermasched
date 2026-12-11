@@ -3,7 +3,7 @@ title: Round-robin baseline (no optimisation)
 client: IE Regala thesis group
 agreed_with:
 status: agreed
-revision: 2
+revision: 3
 recorded: 2026-12-11
 updated: 2026-12-11
 base_commit: 7b3087f
@@ -42,8 +42,9 @@ optimised: placement, timing and cooling are all fixed by the rule below.
   air at 18 °C, and cold plates (where the run has them) at 0.30 L/min and 20 °C
   (`PRD_CH6_RESULTS.md` §1.3).
 - **A11.** It is run on 6 servers, normal day (`scenarios/servers6`), with the same 257
-  workloads as the Base run. Workloads, server specifications, initial temperatures, carbon
-  profile and the evaluator are unchanged.
+  workloads as the Base run, and, from r3, on every fleet (2, 6, 10 servers) and day (light,
+  normal, heavy) with that day's Base workloads. Workloads, server specifications, initial
+  temperatures, carbon profile and the evaluator are unchanged.
 - **A12.** The run reports the same metrics as the other schedules: carbon, electricity by
   component, emissions, electricity cost, the workload schedule, waiting and completion times,
   makespan, temperatures, DPF, missed deadlines, unplaced workloads, and scheduling runtime.
@@ -58,7 +59,7 @@ optimised: placement, timing and cooling are all fixed by the rule below.
   computes it today. **(assumed, confirm the definition)**
 
 **Out of scope:** a Chapter 6 section number for this run (it has its own Streamlit page
-instead, D2); other fleet sizes (2 and 10 servers), the light, heavy and swing days,
+instead, D2); the swing days,
 optimising cooling for the round-robin schedule, and any change to the solver or the evaluator.
 
 ## Decisions
@@ -74,6 +75,9 @@ optimising cooling for the round-robin schedule, and any change to the solver or
   otherwise; the least-loaded column comes from a baseline-only run of its own so its runtime
   is recorded. Why: issue #5. Decided by: project owner. Details:
   [ADR 0006](../../adr/0006-round-robin-baseline.md).
+
+- **D4** (r3, 2026-12-11): The round-robin baseline runs on every fleet and day, not only 6
+  servers, normal day. Why: the owner asked for it. Decided by: project owner.
 
 ## Open questions
 
@@ -138,9 +142,20 @@ New scenario - round-robin baseline no opti
 just have a new section for it on the streamlit
 ```
 
+### r3 · 2026-12-11 · project owner, in the thread
+
+```text
+can we do this for all server types? 2/6/10 on low normal high? how long would that take
+```
+
+```text
+okay do just that
+```
+
 ## Revision log
 
 | Rev | Date | What changed | Items |
 |---|---|---|---|
 | r1 | 2026-12-11 | Recorded | A1–A13 |
 | r2 | 2026-12-11 | Own Streamlit page instead of a Chapter 6 section (D2); makespan added (nothing computes it yet); proposed answers to the open questions | A14, A15 added |
+| r3 | 2026-12-11 | Every fleet and day, not only 6 servers, normal day (D4) | A11 |
