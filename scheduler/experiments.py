@@ -283,7 +283,7 @@ SECTIONS: tuple[Section, ...] = (
             "workloads finish and whether deadlines are met.",
             (("Base", "base"), ("Test 1", "s3_t1_hmin_high"), ("Test 2", "s3_t2_hmin_med"),
              ("Test 3", "s3_t3_hmin_low")),
-            "Only the minimum thermal headroom H_min changes: 10 °C in the base, then 19, 15 "
+            "Only the minimum thermal headroom H_min changes: 10 °C in the Base, then 19, 15 "
             "and 5 °C. Each server must stay H_min below its temperature limit."),
     Section("6.4", "Effect of thermal-aware reassignment on carbon footprint and QoS",
             "How does thermal-aware reassignment of workloads affect total carbon footprint "
@@ -292,7 +292,7 @@ SECTIONS: tuple[Section, ...] = (
             "reduces total carbon emissions while still meeting deadlines.",
             (("Base", "base"), ("Test 1", "s4_t1_no_moves"), ("Test 2", "s4_t2_blind"),
              ("Test 3a", "s4_t3a_ci_flat"), ("Test 3b", "s4_t3b_ci_swing")),
-            "The base weighs server capacity, temperature and effective speed. Test 2 "
+            "The Base weighs server capacity, temperature and effective speed. Test 2 "
             "chooses servers without temperature, then applies every safety limit. Test 3 "
             "changes the shape of carbon intensity over the day: flat (3a) or a deeper swing "
             "(3b). Scaling it up or down by a constant would leave the schedule unchanged."),
@@ -302,8 +302,7 @@ SECTIONS: tuple[Section, ...] = (
             "Compare stripped-down models with the full model to show what each part "
             "contributes.",
             (("Model C", "base"), ("Model A", "s5_t1_no_wait"), ("Model B", "s5_t2_no_dpf")),
-            "Model C is the full model: it is the Base, the same run as the Base of 6.1 to "
-            "6.4, not a separate run. Model A starts every workload when it arrives and plans "
+            "Model A starts every workload when it arrives and plans "
             "as if servers never slow down when hot; it still chooses the server. Model B "
             "keeps the flexible start times but also plans without the slowdown. Cooling, the "
             "temperature cap, priority and carbon are as in Model C. The day is played out "

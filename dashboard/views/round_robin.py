@@ -97,7 +97,7 @@ def render() -> None:
     st.title(TITLE)
     st.caption(RULE)
     config = state.pick_config("round-robin")
-    st.caption(data.fleet_text(config))
+    st.caption(f"Servers: {data.fleet_text(config)}.")
     runs, infos = state.discover_runs(), state.run_infos()
     found = data.baseline_runs(runs, config, infos)
     if "round_robin" not in found:

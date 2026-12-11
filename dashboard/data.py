@@ -418,9 +418,9 @@ def active_energy_components(run: Run) -> list[str]:
 # "neutral".
 KPIS = [
     ("carbon_kg", "Total carbon", "kg CO₂", "lower"),
-    ("E_total_kWh", "Total energy", "kWh", "lower"),
-    ("E_IT_kWh", "IT energy", "kWh", "lower"),
-    ("E_crac_kWh", "CRAC energy", "kWh", "lower"),
+    ("E_total_kWh", "Total electricity", "kWh", "lower"),
+    ("E_IT_kWh", "IT electricity", "kWh", "lower"),
+    ("E_crac_kWh", "CRAC electricity", "kWh", "lower"),
     ("E_cp_kWh", "Cold-plate pumps", "Wh", "lower"),
     ("hottest_T_C", "Hottest server", "°C", "lower"),
     ("min_headroom_C", "Lowest headroom", "°C", "higher"),
@@ -487,13 +487,24 @@ def cost_kpi_frame(used: pd.DataFrame, base: pd.DataFrame | None = None) -> pd.D
                          for k, label, unit, better in COST_KPIS], columns=KPI_COLUMNS)
 
 
+CHECK_LABELS = {
+    "least_loaded_reproduces_baseline_schedule_csv":
+        "The least-loaded baseline gives the stored baseline schedule again",
+    "optimizer_objective_equals_evaluator_carbon":
+        "The optimizer's carbon matches the evaluator's",
+    "optimized_schedule_valid_under_evaluator":
+        "The optimized schedule keeps every limit in the evaluator",
+}
+
+
 def checks_frame(summary: dict) -> pd.DataFrame:
     """Self-checks: name, label, passed (True/False/None), detail."""
     rows = []
     for name, c in (summary.get("checks") or {}).items():
         c = c if isinstance(c, dict) else {"passed": c}
         detail = {k: v for k, v in c.items() if k != "passed"}
-        rows.append(dict(name=name, label=name.replace("_", " ").capitalize(),
+        rows.append(dict(name=name, label=CHECK_LABELS.get(
+                             name, name.replace("_", " ").capitalize()),
                          passed=c.get("passed"),
                          detail="; ".join(f"{k.replace('_', ' ')}: {_fmt_detail(v)}"
                                           for k, v in detail.items())))
@@ -625,7 +636,6 @@ def provenance_caption(summary: dict) -> str:
     when = str(p.get("created_utc", "")).replace("T", " ").replace("Z", " UTC")
     return (f"Made with ThermaSched {p.get('thermasched_version')} {where}"
             + (f" on {when}" if when else "")
-            + (f" (commit {p['git_commit']})" if p.get("git_commit") else "")
             + (f"; labelled {p['relabelled_from']} when solved, before the release's version "
                "was set" if p.get("relabelled_from") else "")
             + f" · scenario build `{p.get('scenario_fingerprint') or UNKNOWN_BUILD}`")
@@ -747,7 +757,7 @@ def stuck_sentence(summary: dict, clock: str | None = None) -> str:
         return (f"Stuck after the last tick, {tick}" + (f" of {T}" if T else "")
                 + (f" ({clock})" if clock else "") + ": every tick had a schedule, but work was "
                 "left at the end: " + (stuck.get("detail") or stuck.get("limit_text") or "unknown")
-                + f".{running} {kept}. The run has no full-day schedule and no full-day results.")
+                + f".{running} {kept}.")
     if list(stuck.get("limits") or []) == [TICK_TIME_LIMIT]:
         why = (f"the solver found no schedule for it within the {cap_s:g} s per-tick cap, so "
                "whether one exists is not known")
@@ -762,8 +772,7 @@ def stuck_sentence(summary: dict, clock: str | None = None) -> str:
               + " and are kept as a partial schedule")
     return (f"Stuck at tick {tick}" + (f" of {T}" if T else "")
             + (f" ({clock})" if clock else "") + f": {why}.{waiting} "
-            f"{before}. The run stops there, so it has no full-day schedule and no full-day "
-            "results.")
+            f"{before}. The run stops there.")
 
 
 def solver_short(solver: dict, ticks: dict | None = None) -> str:
@@ -1172,8 +1181,8 @@ CHAPTER6_COLUMNS = {
     "DPF_min": "Lowest DPF",
     "n_unplaced": "Unplaced workloads",
     "status": "Solver status",
-    "mip_gap": "MIP gap (per tick: the worst tick's)",
-    "solve_time_s": "Solve time (s; per tick: all ticks)",
+    "mip_gap": "Worst tick's MIP gap",
+    "solve_time_s": "Solve time, all ticks (s)",
     "total_wall_s": "Run time, wall clock (s)",
     "mean_tick_solve_s": "Average solve per tick (s)",
     "slowest_tick_solve_s": "Longest solve per tick (s)",
@@ -1645,7 +1654,7 @@ def settings_badges(summary: dict) -> list[tuple[str, str]]:
     cp = "off"
     if st.get("cold_plates"):
         n = st.get("cold_plate_count")
-        cp = "on (servers.csv)" if n is None else f"{n} per server"
+        cp = "on" if n is None else f"{n} per server"
         if st.get("cp_mode") == "fixed":
             flow = st.get("fixed_cp_flow_Lmin") or st.get("baseline_cp_flow_Lmin")
             cool = st.get("fixed_cp_coolant_C") or st.get("baseline_cp_coolant_C")
@@ -1661,13 +1670,13 @@ def settings_badges(summary: dict) -> list[tuple[str, str]]:
         ("Supply temperature", supply),
         ("H_min", "scenario default" if h_min is None else f"{h_min:g} °C"),
         ("Cold plates", cp),
-        ("Zones", "servers.csv" if not st.get("zone_map")
+        ("Zones", "as in the scenario" if not st.get("zone_map")
          else ",".join(map(str, st["zone_map"]))),
         ("Carbon intensity", carbon),
         *([("Planning", "re-planned every period"),
            ("Per-tick cap", f"{st.get('tick_time_limit_s') or 0:g} s")]
           if st.get("per_tick") else [("Time limit", f"{st.get('time_limit_s', 0):g} s")]),
-        ("MIP gap", f"{st.get('mip_rel_gap', 0):g}"),
+        ("MIP gap", f"{st.get('mip_rel_gap', 0) * 100:g} %"),
     ]
 
 
