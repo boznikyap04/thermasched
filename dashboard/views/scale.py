@@ -125,9 +125,7 @@ def render() -> None:
         state.chart(charts.outcome_points(base, "jobs", "solve_min", "fleet", pal, lines=True,
                                           x_title="Workloads in the day (jobs)",
                                           y_title=SOLVE), key="scale-jobs")
-        st.caption(f"The Base on the light, normal and heavy day: {_jobs(base)}. A heavier "
-                   "day has more workloads and also fills the servers more, so this is not "
-                   "one factor at a time.")
+        st.caption(f"The Base on the light, normal and heavy day: {_jobs(base)}.")
 
     st.subheader("Servers (7b)")
     normal = base[base["level"] == ex.LEVEL_BY_KEY[ex.NORMAL].label]
@@ -139,9 +137,7 @@ def render() -> None:
         state.chart(charts.outcome_points(normal.sort_values("servers"), "x", "solve_min",
                                           "group", pal, x_title="Servers", y_title=SOLVE),
                     key="scale-servers")
-        st.caption("The normal-day Base on each fleet (2, 6 and 10 servers). The larger "
-                   "fleet's day also has more workloads, since a day's workloads fill a share "
-                   "of the fleet.")
+        st.caption("The normal-day Base on each fleet (2, 6 and 10 servers).")
 
     repeats = state.scale()
     _series(repeats, "7c", pal,
@@ -167,10 +163,7 @@ def render() -> None:
                                           dash="dash", x_title="Workloads in the day (jobs)",
                                           y_title="Solve time per tick (s)"),
                     key="scale-ticks")
-        st.caption("The Base's average and longest solve per tick. A tick stops at the 60 s "
-                   "cap with the best schedule found by then, sometimes a few seconds late. A "
-                   "tick with no schedule at 60 s is solved again, up to 300 s in all, which "
-                   "is why a longest tick can be well over 60 s.")
+        st.caption("The Base's average and longest solve per tick.")
 
     st.subheader("Every test")
     order = [c.label for c in ex.CONFIGURATIONS]
@@ -178,8 +171,7 @@ def render() -> None:
     state.chart(charts.outcome_points(every, "configuration", "solve_min", "fleet", pal,
                                       x_title="Configuration", y_title=SOLVE, height=380),
                 key="scale-every")
-    st.caption("The solve time of every test on each fleet and day, which shows how much it "
-               "varies with the settings. Hover a marker for its test.")
+    st.caption("Hover a marker for its test.")
 
     shown = every.assign(outcome=every["outcome"].map(data.OUTCOMES))[[
         "configuration", "test", "jobs", "zones", "solve_min", "wall_min", "mean_tick_s",

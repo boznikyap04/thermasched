@@ -14,10 +14,11 @@ run.
   section 4 shows which scenarios differ from before), then solve again. The site warns when
   a run was solved on a different scenario build than the one it holds.
 
-## 1.9.0 (2026-12-07)
+## 1.11.0 (2026-12-13)
 
 **Re-run:** nothing. Only the site changed: no run is solved again, and every figure comes
-from the stored runs (`docs/adr/0005-section-6-6-cost-and-water.md`).
+from the stored runs (`docs/adr/0005-section-6-6-cost-and-water.md`, issue #8). Built on
+2026-12-07 and released now, on top of 1.10.1; no 1.9.0 was released.
 
 - **6.6, electricity cost against carbon, is on the site** ("6.6 Cost and carbon"), as in the
   group's guide of 2026-12-04. For every fleet and day it puts the Base's carbon-minimizing
@@ -30,6 +31,46 @@ from the stored runs (`docs/adr/0005-section-6-6-cost-and-water.md`).
   the water pumped round the cold-plate loop over the day, as the guide's equation charges
   the cold-plate inlet flow. Every run's water cost now reads in ₱ instead of "no price set":
   ₱95.72 for the Base on six servers, normal day; ₱0 on 2 servers, which have no cold plate.
+
+## 1.10.1 (2026-12-11)
+
+**Re-run:** nothing. Only the site's wording changed.
+
+- **Plainer text on the site:** captions that repeated a heading, the table above them or a
+  note on the same page are shorter or gone. The tiles and the charts page say
+  "electricity" like the tables (Total, IT and CRAC electricity; Electricity by component).
+- **Fixes:** on the 2-server fleet the charts page says no server has a cold plate (it said
+  they were off). The self-checks have plain names, and a run with one check reads "The
+  self-check passed". The run's commit and file names are off the badges and captions. MIP
+  gap shows as 0.1 %. The per-tick columns read "Per-tick cap (s)", "Worst tick's MIP gap"
+  and "Solve time, all ticks (s)".
+
+## 1.10.0 (2026-12-11)
+
+**Re-run:** nothing. The optimized model is unchanged; replace the notebooks to get the new
+baseline rule (`docs/adr/0006-round-robin-baseline.md`, issue #5).
+
+- **A round-robin baseline** (`--baseline-rule round_robin`): workloads in arrival order,
+  servers in turns 1, 2, ..., back to 1. Each workload goes to the first server, from the next
+  in turn, with room for its cores and memory and available for its whole run; one without
+  room is skipped. If none has room on arrival, it starts at the earliest period one has.
+  Nothing is optimized and cooling stays fixed, as in the least-loaded baseline.
+- **Its own page on the site**, "Round-robin baseline", under Chapter 6. For every fleet (2, 6
+  and 10 servers) and day (light, normal, heavy) it puts the round-robin baseline beside the
+  least-loaded baseline and the Base, from 18 baseline-only runs. On every one the round-robin
+  baseline places all workloads on arrival with no missed deadline, within 0.5 % of the
+  least-loaded baseline's carbon. On 6 servers, normal day: 31.22 kg CO₂ and ₱764.98 of
+  electricity, against 31.14 kg and ₱763.04 for the least-loaded baseline and 26.76 kg and
+  ₱657.76 for the Base.
+- **Every baseline records how long it took** to build (`baseline.build_time_s` in
+  `summary.json`): about 1 ms for either rule on 6 servers, against 3,493 s of solving for the
+  Base.
+- **Makespan** (start of the day to the last completion) is on the new page. On the 6-server
+  normal day it is 24 h for every schedule: a workload arriving at 20:00 runs 10 hours, to the
+  end of the day, whatever the schedule. On the other days the two baselines finish after
+  22.2 to 24 h, and the Base always at 24 h.
+- A run made with `--baseline-only` no longer stands for a test on the site, even with the
+  Base's settings: the Base stays the Base's run.
 
 ## 1.8.0 (2026-12-04)
 

@@ -5,6 +5,15 @@ at the earliest period at or after its arrival where some server has room for it
 and memory (Eq. 12-13) for the whole run and is available (AV = 1, Eq. 11) throughout. Only
 cores, memory and availability are checked: no temperature or deadline. A workload that fits
 nowhere gets ``Placement(i, None, None, None)``.
+
+Rules for picking among the servers with room at that period:
+
+- ``least_loaded``: fewest cores in use, then lowest server number.
+- ``fastest_first``: highest frequency, then lowest server number.
+- ``random``: uniformly at random (``settings.seed``).
+- ``round_robin``: servers take turns in number order (1, 2, ..., S, 1, ...). The search starts
+  at the server after the last one picked and takes the first with room; servers without room
+  are skipped and lose their turn. A workload placed nowhere leaves the turn where it was.
 """
 
 from __future__ import annotations
@@ -33,6 +42,8 @@ def build_baseline(scenario: Scenario, settings: RunSettings) -> Schedule:
     AV = scenario.availability()
     rng = random.Random(settings.seed)
     by_speed = sorted(servers, key=lambda sv: (-sv.f_MHz, sv.s))
+    by_number = sorted(servers, key=lambda sv: sv.s)
+    turn = 0                       # round_robin: index in by_number of the next server in turn
 
     def has_room(sv, w, start: int) -> int | None:
         """Return the end (exclusive) of the run if ``w`` fits on ``sv`` from ``start``."""
@@ -53,6 +64,8 @@ def build_baseline(scenario: Scenario, settings: RunSettings) -> Schedule:
                 order = sorted(servers, key=lambda sv: (used[sv.s - 1][start], sv.s))
             elif rule == "fastest_first":
                 order = by_speed
+            elif rule == "round_robin":
+                order = by_number[turn:] + by_number[:turn]
             else:  # random: pick uniformly among servers with room
                 order = servers
             fits = []
@@ -70,6 +83,8 @@ def build_baseline(scenario: Scenario, settings: RunSettings) -> Schedule:
             placements.append(Placement(w.i, None, None, None))
             continue
         sv, start, end = chosen
+        if rule == "round_robin":
+            turn = (by_number.index(sv) + 1) % len(by_number)
         u, m = used[sv.s - 1], mem[sv.s - 1]
         for t in range(start, end):
             u[t] += w.C_req

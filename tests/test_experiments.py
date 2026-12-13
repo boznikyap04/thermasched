@@ -83,7 +83,6 @@ def test_section_6_5_shows_models_a_b_and_c_the_base():
     assert section.tests == (("Model C", "base"), ("Model A", "s5_t1_no_wait"),
                              ("Model B", "s5_t2_no_dpf"))
     assert [tag for tag, _ in section.shown] == ["Model A", "Model B", "Model C"]
-    assert "Model C is the full model: it is the Base" in section.note
     assert dict(ex.TEST_BY_ID["s5_t1_no_wait"].switches) == {"start_at_arrival": True,
                                                              "planner_dpf": False}
     assert dict(ex.TEST_BY_ID["s5_t2_no_dpf"].switches) == {"planner_dpf": False}

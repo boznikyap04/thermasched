@@ -11,6 +11,7 @@ import pandas as pd
 import pytest
 
 from dashboard import data
+from scheduler import experiments as ex
 from scheduler.pertick import run_per_tick
 
 # The runs on the site, and the runs taken off it on 2026-10-25 (small, infeasible and older
@@ -607,10 +608,11 @@ def test_config_runs():
     from scheduler import experiments as ex
     # the run of each test that has one, in test order; a test without a run (6.5 on 10
     # servers, 6.1 Test 3 until the 1.7.0 re-run) is left out, and every other test of 6.1
-    # to 6.4 has its run
+    # to 6.4 has its run; then the runs of no test (the round-robin page's baselines)
     cat = data.catalogue(RUNS)
     ran = [t.id for t in ex.TESTS if cat[("servers10", t.id)][0] is not None]
-    assert [r.name for r in groups["servers10"]] == ran
+    assert [r.name for r in groups["servers10"]] == \
+        ran + ["baseline_least_loaded", "baseline_round_robin"]
     assert set(ran) >= {tid for s in ex.SECTIONS if s.key != "6.5" for _, tid in s.tests
                         if tid != "s1_t3_one_zone"}
     mixed = data.config_runs(RUNS + [r for r in ARCHIVED if r.scenario == "archive-small"])
@@ -941,3 +943,44 @@ def test_a_run_without_cold_plates_pumps_no_water():
     sp = pd.DataFrame({"s": [1, 1, 2], "cp_flow_Lmin": [np.nan] * 3})
     assert data.water_pumped_L(sp, [0, 0], 300.0) == 0.0
     assert data.water_pumped_L(pd.DataFrame(), None, 300.0) == 0.0
+
+
+# -- round-robin baseline page ----------------------------------------------------------------
+
+def test_a_baseline_only_run_never_stands_in_for_a_test():
+    """The least-loaded baseline-only run has the Base's settings, but no optimized schedule:
+    the Base stays the Base's run on every page."""
+    infos = data.run_infos(RUNS)
+    assert infos["servers6/baseline_least_loaded"].tests == ()
+    assert infos["servers6/baseline_round_robin"].tests == ()
+    assert data.catalogue(RUNS, infos)[("servers6", "base")][0].key == SERVERS6_BASE
+
+
+def test_round_robin_page_reads_each_schedule_from_its_run():
+    """Round-robin and least-loaded figures from their baseline-only runs, the Base's from its
+    optimized schedule; each runtime is what that schedule took to make."""
+    config = ex.configuration("servers6")
+    frame = data.round_robin_frame(RUNS, config).set_index("schedule")
+    assert list(frame.index) == ["round_robin", "least_loaded", "base"]
+    rr = data.load_summary(BY_KEY["servers6/baseline_round_robin"].path)["baseline"]
+    assert frame.at["round_robin", "carbon_kg"] == pytest.approx(rr["totals"]["carbon_kg"])
+    assert frame.at["round_robin", "runtime_s"] == rr["build_time_s"] > 0
+    # the least-loaded run's schedule is the one every Base run carries as its baseline
+    base = data.load_summary(BY_KEY[SERVERS6_BASE].path)
+    assert frame.at["least_loaded", "carbon_kg"] == pytest.approx(base["baseline"]["totals"]["carbon_kg"])
+    assert frame.at["base", "carbon_kg"] == pytest.approx(base["optimized"]["totals"]["carbon_kg"])
+    assert frame.at["base", "runtime_s"] == base["solver"]["solve_time_s"]
+    assert (frame["n_unplaced"] == 0).all()
+    for config in ex.CONFIGURATIONS:          # every fleet and day has both baselines and a Base
+        assert data.round_robin_frame(RUNS, config).schedule.tolist() == \
+            list(data.ROUND_ROBIN_SCHEDULES), config.key
+
+
+def test_makespan_is_the_last_completion_counted_from_the_start_of_the_day(tmp_path):
+    path = tmp_path / "schedule.csv"
+    pd.DataFrame({"i": [1, 2, 3], "arrival": [2, 4, 5], "start": [2, 4, None],
+                  "finish": [9, 13, None], "wait": [0, 0, None], "placed": [1, 1, 0]}
+                 ).to_csv(path, index=False)
+    times = data.schedule_times(path, 300.0)
+    assert times["makespan_h"] == pytest.approx(1.0)      # period 13 starts 12 × 5 min in
+    assert times["n_unplaced"] == 1

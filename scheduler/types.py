@@ -23,7 +23,7 @@ from dataclasses import asdict, dataclass, field
 
 import numpy as np
 
-BASELINE_RULES = ("least_loaded", "fastest_first", "random")
+BASELINE_RULES = ("least_loaded", "fastest_first", "random", "round_robin")
 REASSIGNMENT_MODES = ("free", "same_zone", "none")
 SUPPLY_TEMP_MODES = ("optimize", "fixed")
 COLD_PLATE_MODES = ("optimize", "fixed")

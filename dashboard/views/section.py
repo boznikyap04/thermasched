@@ -26,7 +26,7 @@ NOT_APPLICABLE = {"regroup": "it needs two servers of the same tier to regroup",
                                  f"({data.cold_plate_server_text()})"}
 # Rows under the measures in the comparison table: key -> label.
 RUN_ROWS = {"run": "Run folder", "status": "Solver status",
-            "time_limit_s": "Time limit (s; per tick: the cap of each tick)", "release": "Release"}
+            "time_limit_s": "Per-tick cap (s)", "release": "Release"}
 # Sections that list every workload's original and new server.
 MOVES = {"6.1", "6.4"}
 
@@ -177,8 +177,7 @@ def _one_zone(scheduled: list[tuple[str, data.Run]], section: ex.Section) -> Non
     totals = {tag: float(data.crac_over_day(run)["E_crac_kWh"].sum())
               for tag, run in ((one_tag, one), (section.reference, base))}
     st.caption(f"CRAC electricity per {one.dt_seconds / 60:g}-minute period. Over the day: "
-               + ", ".join(f"{tag} {v:.3f} kWh" for tag, v in totals.items()) + ". With one "
-               "zone, one supply temperature per period serves every server.")
+               + ", ".join(f"{tag} {v:.3f} kWh" for tag, v in totals.items()) + ".")
 
 
 def _servers(loaded: list[tuple[str, data.Run]], section: str) -> None:
@@ -202,12 +201,12 @@ def _servers(loaded: list[tuple[str, data.Run]], section: str) -> None:
     st.dataframe(pivot, hide_index=True, column_config={
         tag: st.column_config.NumberColumn(tag, format=fmt) for tag, _ in loaded})
     if stat == "n_workloads":
-        st.caption("How many of the day's workloads each server ran in each schedule, which "
-                   "shows how the work is spread over the servers.")
+        st.caption("How many of the day's workloads each server ran.")
     zone_runs = [tag for tag, run in loaded
                  if not run.servers.set_index("s")["zone"].equals(names["zone"])]
     if zone_runs:
-        st.caption(f"Zones are those of {loaded[0][0]}; {', '.join(zone_runs)} regroups them.")
+        st.caption(f"Zones are those of the {loaded[0][0]}; {' and '.join(zone_runs)} "
+                   f"regroup{'s' if len(zone_runs) == 1 else ''} them.")
     st.download_button("Download per-server figures (CSV)",
                        long.rename(columns={"name": "Server", "zone": "Zone", "model": "Model",
                                             "run": "Test",

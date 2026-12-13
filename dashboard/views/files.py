@@ -58,7 +58,7 @@ def _keep_file(widget: str) -> None:
 
 def render() -> None:
     st.title("Output files")
-    st.caption("Every CSV a run wrote, as it wrote it. Pick a configuration, a run and a file.")
+    st.caption("Every CSV a run wrote, as it wrote it.")
     config = state.pick_config("files")
     ref = state.pick_run(config, "files")
     if ref is None:
