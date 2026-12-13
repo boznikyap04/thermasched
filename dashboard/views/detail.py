@@ -276,8 +276,8 @@ def _cost_water(run: data.Run, base: data.Run | None) -> None:
     with cols[1]:
         cost = used.loc["optimized", "water_cost_php"] if "optimized" in used.index else None
         st.metric("Water cost (₱)", cost if isinstance(cost, str) else state.fmt_num(cost, 2),
-                  border=True, help="The water used up times the water price. No water price "
-                                    "is set yet, and the closed loop uses no water up.")
+                  border=True, help="The water pumped round the cold-plate loop times the water "
+                                    f"price, {ex.WATER_PRICE_TEXT}.")
     rows = []
     for key, label in data.ELECTRICITY_PARTS.items():
         row = {"Electricity": label}

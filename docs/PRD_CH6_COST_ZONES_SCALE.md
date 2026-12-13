@@ -6,7 +6,9 @@ on hold** (§8). The decisions in §9 take their recommendation; W2 stays open.
 **Superseded in part:** for 6.7 Tests 7c and 7d (S1, D4, §6.2) and the 2-server fleet (7b, D3),
 by [ADR 0004](adr/0004-model-size-zones-horizon-and-two-servers.md): release 1.8.0 runs 3 and
 6 zones, the 6-, 12- and 18-hour day, three solves each, and the 2-server fleet; its 55 runs
-are in `results/`.
+are in `results/`. For 6.6 (D1, §8) and the water price (W1, W2), by
+[ADR 0005](adr/0005-section-6-6-cost-and-water.md): 6.6 is on the site, and water is priced at
+₱0.11318/L on the water pumped round the cold-plate loop.
 **Source:** the thesis group's guide of 2026-11-23,
 [`references/thesisb_11-23.pdf`](references/thesisb_11-23.pdf), and the owner's requests of
 2026-11-25.

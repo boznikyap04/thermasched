@@ -341,6 +341,16 @@ def test_a_configuration_not_run_in_this_release(key, without_two_servers):
     assert "not run in this release" in at.info[0].value
 
 
+def test_cost_and_carbon_page_compares_test_6b_with_the_baseline():
+    at = _page("from dashboard.views import tradeoff\ntradeoff.render()").run()
+    _ok(at)
+    assert at.title[0].value == "6.6 Trade-off between electricity cost and carbon emissions"
+    assert any("Test 6a (cost only)** is to come" in i.value for i in at.info)
+    every = at.dataframe[-1].value
+    assert set(every["schedule"]) == {"Baseline (least loaded)", "Test 6b · Carbon only (the Base)"}
+    assert any("₱0.11318/L" in c.value for c in at.caption)
+
+
 def test_model_size_page_reads_every_run_on_the_site():
     """6.7 reads the runs of 6.1 to 6.5 on the site, each once, and names the machines they
     were solved on; 7c and 7d say how many of their solves are on the site."""

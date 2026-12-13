@@ -838,16 +838,17 @@ NO_PRICE = "no price set"
 # Electricity parts, stored in summary.json totals: column -> label.
 ELECTRICITY_PARTS = {"E_IT_kWh": "Servers (IT)", "E_crac_kWh": "CRAC",
                      "E_cp_kWh": "Cold-plate pumps", "E_total_kWh": "Total"}
-COST_NOTE = (f"Electricity cost at {ex.ELECTRICITY_PRICE_TEXT}. Water: the cold-plate loop is "
-             "closed, so a run uses no water up (0 L); the water pumped round the loop is the "
-             "same water going round, shown unpriced. No water price is set yet.")
+COST_NOTE = (f"Electricity cost at {ex.ELECTRICITY_PRICE_TEXT}. Water cost: the water pumped "
+             f"round the cold-plate loop over the day at {ex.WATER_PRICE_TEXT}, as in the "
+             "group's guide. The loop is closed, so no water is used up (0 L).")
 
 
-def water_cost(used_L: float | None):
-    """₱ for the water used up, or NO_PRICE while the group has given no water price."""
-    if ex.WATER_PRICE_PHP_PER_L is None or used_L is None:
+def water_cost(pumped_L: float | None):
+    """₱ for the water pumped round the cold-plate loop (the guide's price × inlet flow), or
+    NO_PRICE when no water price is set."""
+    if ex.WATER_PRICE_PHP_PER_L is None or pumped_L is None:
         return NO_PRICE
-    return used_L * ex.WATER_PRICE_PHP_PER_L
+    return pumped_L * ex.WATER_PRICE_PHP_PER_L
 
 
 def water_pumped_L(server_period: pd.DataFrame, plates: list[int] | None,
@@ -865,8 +866,8 @@ def water_pumped_L(server_period: pd.DataFrame, plates: list[int] | None,
 def electricity_water(summary: dict, run_dir: str | Path) -> pd.DataFrame:
     """One row per schedule with a full day (baseline, optimized): kWh and ₱ of each part of
     ELECTRICITY_PARTS (``<part>`` and ``cost_<part>``), water pumped round the cold-plate loop
-    (``water_pumped_L``), water used up (``water_used_L``, 0: the loop is closed) and its cost
-    (``water_cost_php``). Read from summary.json and each schedule's server_period.csv."""
+    (``water_pumped_L``) and its cost (``water_cost_php``), and water used up
+    (``water_used_L``, 0: the loop is closed). Read from summary.json and each schedule's server_period.csv."""
     dt = float((summary.get("scenario") or {}).get("dt_seconds", 300.0))
     plates = (summary.get("cold_plates") or {}).get("plates_per_server")
     rows = []
@@ -887,7 +888,7 @@ def electricity_water(summary: dict, run_dir: str | Path) -> pd.DataFrame:
               if path.is_file() else pd.DataFrame())
         row["water_pumped_L"] = water_pumped_L(sp, plates, dt)
         row["water_used_L"] = 0.0
-        row["water_cost_php"] = water_cost(0.0)
+        row["water_cost_php"] = water_cost(row["water_pumped_L"])
         rows.append(row)
     return pd.DataFrame(rows).set_index("variant") if rows else pd.DataFrame()
 
@@ -1533,6 +1534,67 @@ def scale_spread(frame: pd.DataFrame, column: str) -> pd.DataFrame:
     g = frame.groupby(["series", "x"], sort=True)[column]
     return pd.DataFrame({"solves": g.count(), "median": g.median(), "low": g.min(),
                          "high": g.max()}).reset_index()
+
+
+# ---------------------------------------------------------------------------
+# Section 6.6: electricity cost and carbon emissions
+# ---------------------------------------------------------------------------
+
+# The schedules 6.6 compares, from the Base run of each configuration: variant -> label.
+TRADEOFF_SCHEDULES = {"baseline": "Baseline (least loaded)",
+                      "optimized": "Test 6b · Carbon only (the Base)"}
+TRADEOFF_COLUMNS = {
+    "configuration": "Configuration", "schedule": "Schedule",
+    "E_total_kWh": "Electricity (kWh)", "cost_php": "Electricity cost (₱)",
+    "water_pumped_L": "Water pumped round the cold-plate loop (L)",
+    "water_cost_php": "Water cost (₱)", "total_cost_php": "Electricity and water cost (₱)",
+    "carbon_kg": "Carbon emissions (kg CO₂)",
+}
+
+
+def tradeoff_frame(runs: list[RunRef], infos: dict[str, RunInfo] | None = None) -> pd.DataFrame:
+    """Section 6.6: for every configuration with a Base run, one row per schedule of
+    TRADEOFF_SCHEDULES (the least-loaded baseline and the Base's carbon-minimizing schedule,
+    Test 6b) with its electricity (kWh and ₱), water pumped and its ₱, both costs together,
+    and carbon. Columns: TRADEOFF_COLUMNS and ``variant``."""
+    cat = catalogue(runs, infos)
+    rows = []
+    for config in CONFIGURATIONS:
+        ref = cat[(config.key, "base")][0]
+        if ref is None:
+            continue
+        summary = load_summary(ref.path)
+        used = electricity_water(summary, ref.path)
+        for v, label in TRADEOFF_SCHEDULES.items():
+            if v not in used.index:
+                continue
+            cost, water = used.at[v, "cost_E_total_php"], used.at[v, "water_cost_php"]
+            priced = isinstance(water, (int, float))
+            rows.append(dict(
+                configuration=config.label, schedule=label, variant=v,
+                E_total_kWh=used.at[v, "E_total_kWh"], cost_php=cost,
+                water_pumped_L=used.at[v, "water_pumped_L"], water_cost_php=water,
+                total_cost_php=cost + water if priced else None,
+                carbon_kg=((summary.get(v) or {}).get("totals") or {}).get("carbon_kg")))
+    return pd.DataFrame(rows, columns=[*TRADEOFF_COLUMNS, "variant"])
+
+
+def tradeoff_savings(frame: pd.DataFrame) -> pd.DataFrame:
+    """Per configuration of ``tradeoff_frame``: what Test 6b saves against the baseline, in
+    electricity cost, both costs together and carbon (``*_saved`` and ``*_saved_pct``; a
+    negative saving costs more)."""
+    rows = []
+    for config, d in frame.groupby("configuration", sort=False):
+        by = d.set_index("variant")
+        if not {"baseline", "optimized"} <= set(by.index):
+            continue
+        row = {"configuration": config}
+        for k in ("cost_php", "total_cost_php", "carbon_kg"):
+            b, o = pd.to_numeric(by.at["baseline", k]), pd.to_numeric(by.at["optimized", k])
+            row[f"{k}_saved"] = b - o
+            row[f"{k}_saved_pct"] = (b - o) / b * 100 if b else None
+        rows.append(row)
+    return pd.DataFrame(rows)
 
 
 def _supply_fixed(settings: dict) -> float:
