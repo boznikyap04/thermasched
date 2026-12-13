@@ -14,6 +14,24 @@ run.
   section 4 shows which scenarios differ from before), then solve again. The site warns when
   a run was solved on a different scenario build than the one it holds.
 
+## 1.11.0 (2026-12-13)
+
+**Re-run:** nothing. Only the site changed: no run is solved again, and every figure comes
+from the stored runs (`docs/adr/0005-section-6-6-cost-and-water.md`, issue #8). Built on
+2026-12-07 and released now, on top of 1.10.1; no 1.9.0 was released.
+
+- **6.6, electricity cost against carbon, is on the site** ("6.6 Cost and carbon"), as in the
+  group's guide of 2026-12-04. For every fleet and day it puts the Base's carbon-minimizing
+  schedule (Test 6b) beside the least-loaded baseline: electricity (kWh and ₱), water pumped
+  and its cost, both costs together and carbon, as charts, a table of what 6b saves (12 to
+  16 % of the electricity cost on every fleet and day) and a table of every schedule,
+  downloadable as CSV. Test 6a (cost only) is marked as to come: the group names the existing
+  schedule that stands for it.
+- **Water has a price:** ₱0.11318/L (MWSS-RO approved tariff, Business Group 1), charged on
+  the water pumped round the cold-plate loop over the day, as the guide's equation charges
+  the cold-plate inlet flow. Every run's water cost now reads in ₱ instead of "no price set":
+  ₱95.72 for the Base on six servers, normal day; ₱0 on 2 servers, which have no cold plate.
+
 ## 1.10.1 (2026-12-11)
 
 **Re-run:** nothing. Only the site's wording changed.

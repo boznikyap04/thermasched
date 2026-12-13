@@ -95,6 +95,17 @@ def scale():
     return _scale(*_cache_args(discover_runs()))
 
 
+@st.cache_data(show_spinner="Reading the 6.6 runs…")
+def _tradeoff(keys: tuple[str, ...], _refs: tuple[data.RunRef, ...], stamp: float):
+    refs = list(_refs)
+    return data.tradeoff_frame(refs, data.run_infos(refs))
+
+
+def tradeoff():
+    """Section 6.6: the baseline and Test 6b of every configuration (data.tradeoff_frame)."""
+    return _tradeoff(*_cache_args(discover_runs()))
+
+
 def config_runs() -> dict[str, list[data.RunRef]]:
     """Configuration key (or data.OTHER) -> its runs, in run-picker order."""
     refs = discover_runs()

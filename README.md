@@ -68,7 +68,7 @@ The project has three parts, each with its own guide:
 |---|---|---|
 | **Cleaning notebook** | turns the raw datasets into cleaned tables and ready-to-solve scenarios | [`notebooks/README.md`](notebooks/README.md) |
 | **Solver** | builds the baseline, solves the MILP with HiGHS, writes the comparison to `results/`; runs step by step in `notebooks/solver.ipynb`, or a list of runs in `notebooks/batch.ipynb` | [`scheduler/README.md`](scheduler/README.md) |
-| **Dashboard** | browser app with the Chapter 6 results (6.1 to 6.5, and 6.7 model size) and every output CSV | [`dashboard/README.md`](dashboard/README.md) |
+| **Dashboard** | browser app with the Chapter 6 results (6.1 to 6.5, 6.6 cost and carbon, and 6.7 model size) and every output CSV | [`dashboard/README.md`](dashboard/README.md) |
 
 ```
 raw data ──► notebooks/data_prep.ipynb ──► scenarios/ ──► scheduler (solver) ──► results/ ──► dashboard

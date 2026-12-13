@@ -41,10 +41,13 @@ ELECTRICITY_PRICE_PHP_PER_KWH = 15.2489
 ELECTRICITY_PRICE_TEXT = ("₱15.2489/kWh, constant all day (Meralco, November 2026, General "
                           "Service A, over-400-kWh row; per-kWh charges and credits only, no "
                           "VAT, no fixed monthly charges)")
-# Water price, ₱ per litre used up: none yet (decision W2 is open; the group supplies a tariff
-# and its source). The cold-plate loop is closed, so the water a run uses up is 0 L
-# (decision W1, docs/adr/0002-macbook-rerun-water-and-model-size.md).
-WATER_PRICE_PHP_PER_L: float | None = None
+# Water price, ₱ per litre, charged on the water pumped round the cold-plate loop (the guide's
+# WC = price × cold-plate inlet flow): the thesis group's guide of 2026-12-04
+# (docs/references/thesisb_12-04.pdf), MWSS-RO approved tariff, Business Group 1, which
+# includes commercial data centers (docs/adr/0005-section-6-6-cost-and-water.md).
+WATER_PRICE_PHP_PER_L: float | None = 0.11318
+WATER_PRICE_TEXT = ("₱0.11318/L (MWSS-RO approved tariff, Business Group 1, which includes "
+                    "commercial data centers)")
 
 
 @dataclass(frozen=True)

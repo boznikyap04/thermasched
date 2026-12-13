@@ -797,7 +797,7 @@ def test_every_section_has_its_measures_and_per_server_figure():
     from scheduler import experiments as ex
     for section in ex.SECTIONS:
         measures = data.SECTION_MEASURES[section.key]
-        # the water cost is the one measure that can read as text: "no price set"
+        # the water cost is the one measure that can read as text: "no price set" without a price
         assert set(measures) - {"water_cost_php"} <= set(data.CHAPTER6_METRICS), section.key
         assert set(data.COST_WATER) <= set(measures), section.key
         assert data.SECTION_SERVER_STATS[section.key] in data.SERVER_STATS, section.key
@@ -883,10 +883,11 @@ def test_stuck_after_the_last_tick(tmp_path):
 # -- Electricity and water ----------------------------------------------------------------
 
 @needs_site_runs
-def test_electricity_cost_is_kwh_times_the_price_and_water_pumped_is_the_cold_plate_flow():
+def test_electricity_cost_is_kwh_times_the_price_and_water_cost_is_the_water_pumped_times_its_price():
     """A run's electricity cost is its kWh × ₱15.2489, per part and in all; its water pumped
-    is the sum over plates and periods of the cold-plate flow × 5 min, and it uses no water up.
-    Read back as the site shows them: the run's table and the Chapter 6 table."""
+    is the sum over plates and periods of the cold-plate flow × 5 min, priced at ₱0.11318/L
+    (the guide's price × inlet flow), and it uses no water up. Read back as the site shows
+    them: the run's table and the Chapter 6 table."""
     ref = BY_KEY[BASE]
     summary = data.load_summary(ref.path)
     used = data.electricity_water(summary, ref.path)
@@ -898,7 +899,7 @@ def test_electricity_cost_is_kwh_times_the_price_and_water_pumped_is_the_cold_pl
         flow = pd.read_csv(ref.path / v / "server_period.csv")["cp_flow_Lmin"].fillna(0.0)
         assert used.at[v, "water_pumped_L"] == pytest.approx(flow.sum() * 5)
         assert used.at[v, "water_used_L"] == 0
-        assert used.at[v, "water_cost_php"] == data.NO_PRICE
+        assert used.at[v, "water_cost_php"] == pytest.approx(flow.sum() * 5 * 0.11318)
     # 6 servers, normal day (1.7.0, the MacBook re-run)
     assert round(used.at["baseline", "cost_E_total_php"], 2) == 763.04
     assert round(used.at["optimized", "cost_E_total_php"], 2) == 657.76
@@ -906,8 +907,36 @@ def test_electricity_cost_is_kwh_times_the_price_and_water_pumped_is_the_cold_pl
     assert round(used.at["optimized", "water_pumped_L"]) == 846
     row = data.chapter6_row(ref, summary)
     assert row["cost_php"] == pytest.approx(657.76, abs=0.005)
-    assert (round(row["water_pumped_L"]), row["water_used_L"], row["water_cost_php"]) == \
-        (846, 0, data.NO_PRICE)
+    assert (round(row["water_pumped_L"]), row["water_used_L"], round(row["water_cost_php"], 2)) \
+        == (846, 0, 95.72)
+
+
+@needs_site_runs
+def test_section_6_6_puts_the_carbon_minimizing_schedule_beside_the_baseline_at_both_prices():
+    """6.6: for each fleet and day, the Base's schedule (Test 6b) and the least-loaded
+    baseline, each with its electricity cost (kWh × ₱15.2489), water cost (water pumped ×
+    ₱0.11318) and carbon; what 6b saves is the baseline less 6b."""
+    frame = data.tradeoff_frame(RUNS)
+    from scheduler import experiments as ex
+    assert list(dict.fromkeys(frame["configuration"])) == [c.label for c in ex.CONFIGURATIONS]
+    assert frame.groupby("configuration").size().eq(2).all()
+    six = frame[frame["configuration"] == "6 servers · normal day"].set_index("variant")
+    summary = data.load_summary(BY_KEY[BASE].path)
+    for v in ("baseline", "optimized"):
+        assert six.at[v, "cost_php"] == pytest.approx(summary[v]["totals"]["E_total_kWh"] * 15.2489)
+        assert six.at[v, "water_cost_php"] == pytest.approx(six.at[v, "water_pumped_L"] * 0.11318)
+        assert six.at[v, "total_cost_php"] == pytest.approx(six.at[v, "cost_php"]
+                                                            + six.at[v, "water_cost_php"])
+        assert six.at[v, "carbon_kg"] == pytest.approx(summary[v]["totals"]["carbon_kg"])
+    assert (round(six.at["baseline", "cost_php"], 2), round(six.at["optimized", "cost_php"], 2)) \
+        == (763.04, 657.76)
+    # no cold plate on 2 servers: no water pumped, no water cost
+    two = frame[frame["configuration"] == "2 servers · normal day"]
+    assert (two["water_cost_php"] == 0).all()
+    saved = data.tradeoff_savings(frame).set_index("configuration")
+    assert saved.at["6 servers · normal day", "cost_php_saved"] == pytest.approx(763.04 - 657.76,
+                                                                                abs=0.01)
+    assert (saved["carbon_kg_saved"] > 0).all()
 
 
 def test_a_run_without_cold_plates_pumps_no_water():

@@ -46,7 +46,8 @@ def _drop_stale_modules() -> None:
 
 _drop_stale_modules()
 
-from dashboard.views import chapter6, detail, files, round_robin, scale, section  # noqa: E402
+from dashboard.views import (  # noqa: E402
+    chapter6, detail, files, round_robin, scale, section, tradeoff)
 from scheduler import experiments as ex  # noqa: E402
 from scheduler.version import VERSION  # noqa: E402
 
@@ -66,7 +67,9 @@ def main() -> None:
             *(st.Page(section.page(s.key), title=f"{s.key} {section.SHORT_TITLES[s.key]}",
                       icon=section.ICONS[s.key], url_path=f"section-{s.key.replace('.', '-')}")
               for s in ex.SECTIONS),
-            # 6.6 (electricity cost against carbon) is on hold; 6.7 reads the runs above
+            # 6.6 and 6.7 read the runs above
+            st.Page(tradeoff.render, title=f"6.6 {tradeoff.SHORT_TITLE}", icon=tradeoff.ICON,
+                    url_path="section-6-6"),
             st.Page(scale.render, title=f"6.7 {scale.SHORT_TITLE}", icon=scale.ICON,
                     url_path="section-6-7"),
             st.Page(round_robin.render, title=round_robin.SHORT_TITLE, icon=round_robin.ICON,
